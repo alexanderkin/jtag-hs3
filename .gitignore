@@ -1,0 +1,39 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# KiCad temporary & backup files
+*-backups/
+*.bak
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*.lck
+~*.lck
+fp-info-cache
+*-cache.lib
+*.kicad_prl
+_autosave-*
+
+# Altium Designer temporary files
+History/
+__Previews/
+*.PrjPcbStructure
+*.SchDocPreview
+*.PcbDocPreview
+~$*
+
+# EasyEDA / Temporary exports
+*.tmp
+*.log
+
+# Python / Automation scripts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
