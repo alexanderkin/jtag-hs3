@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import argparse
 import math
 import re
 from pathlib import Path
@@ -12,8 +13,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 PCB = ROOT / "hardware" / "jtag_hs3.kicad_pcb"
-OUT_DIR = Path(r"C:\Users\lt\.gemini\antigravity-cli\brain\ba4b1a6e-c257-40bd-8d17-c616b36b3036\scratch")
-OUT_DIR.mkdir(parents=True, exist_ok=True)
+OUT_DIR = ROOT / "hardware" / "preview"
 
 SCALE = 32  # pixels per mm -> 60x30mm = 1920x960 px
 MARGIN = 40
@@ -68,7 +68,7 @@ def parse_pcb(text: str):
     return edges, segs, vias, fps
 
 
-def render(mode: str, edges, segs, vias, fps) -> Path:
+def render(mode: str, edges, segs, vias, fps, out_dir: Path = OUT_DIR) -> Path:
     w_mm = max(max(e[0], e[2]) for e in edges)
     h_mm = max(max(e[1], e[3]) for e in edges)
     img = Image.new("RGB", (int(w_mm * SCALE) + 2 * MARGIN, int(h_mm * SCALE) + 2 * MARGIN), (20, 22, 26))
@@ -115,16 +115,21 @@ def render(mode: str, edges, segs, vias, fps) -> Path:
         dr.ellipse((px(vx) - vr, py(vy) - vr, px(vx) + vr, py(vy) + vr), fill=(200, 205, 215))
         dr.ellipse((px(vx) - dr_r, py(vy) - dr_r, px(vx) + dr_r, py(vy) + dr_r), fill=(25, 28, 32))
 
-    out = OUT_DIR / f"pcb_preview_{mode}.png"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / f"pcb_preview_{mode}.png"
     img.save(out)
     return out
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Render PCB PNG previews.")
+    parser.add_argument("--out", default=str(OUT_DIR), help="Output directory")
+    args = parser.parse_args()
+    out_dir = Path(args.out)
     text = PCB.read_text(encoding="utf-8")
     parsed = parse_pcb(text)
     for m in ("ALL", "F", "B"):
-        p = render(m, *parsed)
+        p = render(m, *parsed, out_dir=out_dir)
         print(f"Rendered: {p}")
 
 

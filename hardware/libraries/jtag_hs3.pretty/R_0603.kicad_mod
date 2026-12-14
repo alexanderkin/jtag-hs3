@@ -13,4 +13,9 @@
   (fp_line (start -0.500 0.650) (end 0.500 0.650) (stroke (width 0.12) (type solid)) (fill none) (layer "F.SilkS") (uuid "49e0cda3-e087-506e-aacb-16bbe800f329"))
   (pad "1" smd roundrect (at -0.825 0.000) (size 0.900 0.950) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (uuid "c53303d7-2397-5ba6-914d-cb1ee7aa158b"))
   (pad "2" smd roundrect (at 0.825 0.000) (size 0.900 0.950) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (uuid "08844861-2420-5db5-ac84-fada21eb949e"))
+  (model "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0603_1608Metric.step"
+    (offset (xyz 0.000 0.000 0.000))
+    (scale (xyz 1.000 1.000 1.000))
+    (rotate (xyz 0.000 0.000 0.000))
+  )
 )

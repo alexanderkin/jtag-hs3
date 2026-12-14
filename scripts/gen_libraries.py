@@ -1151,6 +1151,24 @@ def _npth_pad(x: float, y: float, drill: float) -> str:
     return f'  (pad "" np_thru_hole circle (at {x:.3f} {y:.3f}) (size {drill:.3f} {drill:.3f}) (drill {drill:.3f}) (layers "*.Cu" "*.Mask") (uuid "{det_uuid(f"npth_{x}_{y}_{drill}")}"))'
 
 
+def _fp_model(
+    rel_path: str,
+    offset: tuple[float, float, float] = (0.0, 0.0, 0.0),
+    scale: tuple[float, float, float] = (1.0, 1.0, 1.0),
+    rotate: tuple[float, float, float] = (0.0, 0.0, 0.0),
+) -> str:
+    ox, oy, oz = offset
+    sx, sy, sz = scale
+    rx, ry, rz = rotate
+    return (
+        f'  (model "${{KICAD10_3DMODEL_DIR}}/{rel_path}"\n'
+        f'    (offset (xyz {ox:.3f} {oy:.3f} {oz:.3f}))\n'
+        f'    (scale (xyz {sx:.3f} {sy:.3f} {sz:.3f}))\n'
+        f'    (rotate (xyz {rx:.3f} {ry:.3f} {rz:.3f}))\n'
+        f'  )'
+    )
+
+
 def write_fp(name: str, lines: list[str]) -> None:
     lines.append(")")
     (FP_DIR / f"{name}.kicad_mod").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -1158,11 +1176,11 @@ def write_fp(name: str, lines: list[str]) -> None:
 
 def write_all_footprints() -> None:
     # 1. 0603 passives (R_0603, C_0603, FB_0603, LED_0603)
-    for name, descr, is_led in [
-        ("R_0603", "Resistor 0603 (1608 Metric) hand-solder friendly", False),
-        ("C_0603", "Capacitor 0603 (1608 Metric) hand-solder friendly", False),
-        ("FB_0603", "Ferrite Bead 0603 (1608 Metric) hand-solder friendly", False),
-        ("LED_0603", "LED 0603 (1608 Metric), Pin1=Cathode(Left), Pin2=Anode(Right)", True),
+    for name, descr, is_led, step_path in [
+        ("R_0603", "Resistor 0603 (1608 Metric) hand-solder friendly", False, "Resistor_SMD.3dshapes/R_0603_1608Metric.step"),
+        ("C_0603", "Capacitor 0603 (1608 Metric) hand-solder friendly", False, "Capacitor_SMD.3dshapes/C_0603_1608Metric.step"),
+        ("FB_0603", "Ferrite Bead 0603 (1608 Metric) hand-solder friendly", False, "Inductor_SMD.3dshapes/L_0603_1608Metric.step"),
+        ("LED_0603", "LED 0603 (1608 Metric), Pin1=Cathode(Left), Pin2=Anode(Right)", True, "LED_SMD.3dshapes/LED_0603_1608Metric.step"),
     ]:
         lines = _fp_header(name, descr, "smd", -1.45, 1.45)
         lines.append(_fp_rect(-0.8, -0.4, 0.8, 0.4, "F.Fab", 0.1))
@@ -1173,6 +1191,7 @@ def write_all_footprints() -> None:
             lines.append(_fp_line(-1.5, -0.6, -1.5, 0.6, "F.SilkS", 0.18))  # Cathode bar on Pin 1
         lines.append(_smd_pad("1", -0.825, 0.0, 0.90, 0.95))
         lines.append(_smd_pad("2", 0.825, 0.0, 0.90, 0.95))
+        lines.append(_fp_model(step_path))
         write_fp(name, lines)
 
     # 2. 0805 Fuse (F_0805)
@@ -1183,6 +1202,7 @@ def write_all_footprints() -> None:
     lines.append(_fp_line(-0.6, 0.85, 0.6, 0.85, "F.SilkS"))
     lines.append(_smd_pad("1", -1.0, 0.0, 1.05, 1.35))
     lines.append(_smd_pad("2", 1.0, 0.0, 1.05, 1.35))
+    lines.append(_fp_model("Fuse.3dshapes/Fuse_0805_2012Metric.step"))
     write_fp("F_0805", lines)
 
     # 3. SOD-323 (for ESD5Z5.0T1G)
@@ -1192,6 +1212,7 @@ def write_all_footprints() -> None:
     lines.append(_fp_line(-1.75, -0.7, -1.75, 0.7, "F.SilkS", 0.15))
     lines.append(_smd_pad("1", -1.15, 0.0, 0.90, 0.70))
     lines.append(_smd_pad("2", 1.15, 0.0, 0.90, 0.70))
+    lines.append(_fp_model("Diode_SMD.3dshapes/D_SOD-323.step"))
     write_fp("SOD-323", lines)
 
     # 4. SOT-23 (3-pin MOSFET DMN2075U-7): 1=G (-0.95, -0.95? Standard KiCad SOT-23: Left 1(-1.1, -0.95), 2(-1.1, +0.95), Right 3(+1.1, 0))
@@ -1202,6 +1223,7 @@ def write_all_footprints() -> None:
     lines.append(_smd_pad("1", -1.10, -0.95, 1.10, 0.60))
     lines.append(_smd_pad("2", -1.10, 0.95, 1.10, 0.60))
     lines.append(_smd_pad("3", 1.10, 0.0, 1.10, 0.60))
+    lines.append(_fp_model("Package_TO_SOT_SMD.3dshapes/SOT-23.step"))
     write_fp("SOT-23", lines)
 
     # 5. SOT-23-5 (TLV75533, SN74LVC1G07, SN74LVC1G04): Left 1(-0.95), 2(0), 3(+0.95); Right 4(+0.95), 5(-0.95)
@@ -1214,6 +1236,7 @@ def write_all_footprints() -> None:
     lines.append(_smd_pad("3", -1.25, 0.95, 1.10, 0.60))
     lines.append(_smd_pad("4", 1.25, 0.95, 1.10, 0.60))
     lines.append(_smd_pad("5", 1.25, -0.95, 1.10, 0.60))
+    lines.append(_fp_model("Package_TO_SOT_SMD.3dshapes/SOT-23-5.step"))
     write_fp("SOT-23-5", lines)
 
     # 6. SOT-23-6 (93LC56BT, USBLC6-2SC6, SRV05-4): Left 1,2,3; Right 4,5,6 (CCW)
@@ -1227,6 +1250,7 @@ def write_all_footprints() -> None:
     lines.append(_smd_pad("4", 1.25, 0.95, 1.10, 0.60))
     lines.append(_smd_pad("5", 1.25, 0.00, 1.10, 0.60))
     lines.append(_smd_pad("6", 1.25, -0.95, 1.10, 0.60))
+    lines.append(_fp_model("Package_TO_SOT_SMD.3dshapes/SOT-23-6.step"))
     write_fp("SOT-23-6", lines)
 
     # 7. TSSOP-14 (TXU0304PWR): Body 4.4x5.0mm, Pitch 0.65mm, Pad centers X=±2.85mm
@@ -1242,6 +1266,7 @@ def write_all_footprints() -> None:
     for i in range(7):
         y = 1.95 - i * 0.65
         lines.append(_smd_pad(str(8 + i), 2.85, y, 1.50, 0.40))
+    lines.append(_fp_model("Package_SO.3dshapes/TSSOP-14_4.4x5mm_P0.65mm.step"))
     write_fp("TSSOP-14_4.4x5mm_P0.65mm", lines)
 
     # 8. LQFP-64 (FT2232HL): Body 10.0x10.0mm, Pitch 0.50mm, 16 pins/side, Pad center at ±5.70mm
@@ -1270,6 +1295,7 @@ def write_all_footprints() -> None:
     for i in range(16):
         x = 3.75 - i * 0.50
         lines.append(_smd_pad(str(49 + i), x, -5.70, 0.28, 1.50))
+    lines.append(_fp_model("Package_QFP.3dshapes/LQFP-64_10x10mm_P0.5mm.step"))
     write_fp("LQFP-64_10x10mm_P0.5mm", lines)
 
     # 9. Crystal SMD 3225 4-Pin (3.2x2.5mm)
@@ -1281,6 +1307,7 @@ def write_all_footprints() -> None:
     lines.append(_smd_pad("2", 1.10, 0.80, 1.20, 0.95))
     lines.append(_smd_pad("3", 1.10, -0.80, 1.20, 0.95))
     lines.append(_smd_pad("4", -1.10, -0.80, 1.20, 0.95))
+    lines.append(_fp_model("Crystal.3dshapes/Crystal_SMD_3225-4Pin_3.2x2.5mm.step"))
     write_fp("Crystal_SMD_3225_4P", lines)
 
     # 10. USB Type-C 16-Pin (HRO TYPE-C-31-M-12 standard mid/top mount, board edge on LEFT x=-3.65)
@@ -1310,6 +1337,7 @@ def write_all_footprints() -> None:
     ]
     for pnum, py, ph in usb_pads:
         lines.append(_smd_pad(pnum, 3.45, py, 1.35, ph))
+    lines.append(_fp_model("Connector_USB.3dshapes/USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal.step", offset=(-0.35, 0.0, 0.0), rotate=(0.0, 0.0, 90.0)))
     write_fp("USB_C_Receptacle_16P", lines)
 
     # 11. 2x7 2.0mm Box Header (Xilinx Standard JTAG)
@@ -1334,12 +1362,13 @@ def write_all_footprints() -> None:
         even = 2 + 2 * row
         lines.append(_tht_pad(str(odd), -1.0, y, 1.35, 1.35, 0.80, "rect" if odd == 1 else "circle"))
         lines.append(_tht_pad(str(even), 1.0, y, 1.35, 1.35, 0.80, "circle"))
+    lines.append(_fp_model("Connector_PinHeader_2.00mm.3dshapes/PinHeader_2x07_P2.00mm_Vertical.step", offset=(-1.0, 6.0, 0.0)))
     write_fp("PinHeader_2x07_P2.00mm_Box", lines)
 
     # 12. 1x4 & 1x3 2.54mm Pin Headers (native horizontal rot=0 so zero rotation ambiguity in KiCad!)
-    for n, name, descr in [
-        (4, "PinHeader_1x04_P2.54mm", "1x4 2.54mm Horizontal Pin Header (UART)"),
-        (3, "PinHeader_1x03_P2.54mm", "1x3 2.54mm Horizontal Pin Header (VREF/3V3 Jumper)"),
+    for n, name, descr, step_path in [
+        (4, "PinHeader_1x04_P2.54mm", "1x4 2.54mm Horizontal Pin Header (UART)", "Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x04_P2.54mm_Vertical.step"),
+        (3, "PinHeader_1x03_P2.54mm", "1x3 2.54mm Horizontal Pin Header (VREF/3V3 Jumper)", "Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x03_P2.54mm_Vertical.step"),
     ]:
         half_w = (n - 1) * 1.27 + 1.27
         lines = _fp_header(name, descr, "through_hole", -2.2, 2.2)
@@ -1349,6 +1378,7 @@ def write_all_footprints() -> None:
         for i in range(n):
             x = -((n - 1) / 2.0) * 2.54 + i * 2.54
             lines.append(_tht_pad(str(i + 1), x, 0.0, 1.70, 1.70, 1.00, "rect" if i == 0 else "circle"))
+        lines.append(_fp_model(step_path, offset=(-((n - 1) / 2.0) * 2.54, 0.0, 0.0), rotate=(0.0, 0.0, -90.0)))
         write_fp(name, lines)
 
     # 13. TestPoint 1.2mm & MountingHole M2.5 (NPTH 2.7mm)

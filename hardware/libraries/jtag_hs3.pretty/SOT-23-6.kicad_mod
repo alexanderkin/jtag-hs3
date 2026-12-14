@@ -16,4 +16,9 @@
   (pad "4" smd roundrect (at 1.250 0.950) (size 1.100 0.600) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (uuid "23e4e595-cf91-550e-9264-cec8d8ad9f04"))
   (pad "5" smd roundrect (at 1.250 0.000) (size 1.100 0.600) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (uuid "7045f4af-3d04-5efe-9958-b4a0fd4ad7f7"))
   (pad "6" smd roundrect (at 1.250 -0.950) (size 1.100 0.600) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (uuid "97ffc2f4-a872-5c53-8804-1df8fb3091a6"))
+  (model "${KICAD10_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step"
+    (offset (xyz 0.000 0.000 0.000))
+    (scale (xyz 1.000 1.000 1.000))
+    (rotate (xyz 0.000 0.000 0.000))
+  )
 )

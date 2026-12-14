@@ -14,4 +14,9 @@
   (pad "2" thru_hole circle (at -1.270 0.000) (size 1.700 1.700) (drill 1.000) (layers "*.Cu" "*.Mask") (uuid "3862dc71-bfa8-5c5a-baac-91ae5428806d"))
   (pad "3" thru_hole circle (at 1.270 0.000) (size 1.700 1.700) (drill 1.000) (layers "*.Cu" "*.Mask") (uuid "e6234782-1f78-5441-80b0-2e2bfc276dee"))
   (pad "4" thru_hole circle (at 3.810 0.000) (size 1.700 1.700) (drill 1.000) (layers "*.Cu" "*.Mask") (uuid "602fd137-44d2-52bf-bc02-e71498df3a13"))
+  (model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x04_P2.54mm_Vertical.step"
+    (offset (xyz -3.810 0.000 0.000))
+    (scale (xyz 1.000 1.000 1.000))
+    (rotate (xyz 0.000 0.000 -90.000))
+  )
 )

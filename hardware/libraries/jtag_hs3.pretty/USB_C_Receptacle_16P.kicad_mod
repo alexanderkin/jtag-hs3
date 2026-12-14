@@ -27,4 +27,9 @@
   (pad "A8" smd roundrect (at 3.450 1.750) (size 1.350 0.300) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (uuid "db86c263-b37b-5303-91f7-d15c29c8ebc1"))
   (pad "B9" smd roundrect (at 3.450 2.400) (size 1.350 0.550) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (uuid "880cf296-b9d6-50db-ba0d-53c738514d1b"))
   (pad "B12" smd roundrect (at 3.450 3.200) (size 1.350 0.600) (layers "F.Cu" "F.Paste" "F.Mask") (roundrect_rratio 0.25) (uuid "ad4c401f-11fa-508c-b9fd-d01962301175"))
+  (model "${KICAD10_3DMODEL_DIR}/Connector_USB.3dshapes/USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal.step"
+    (offset (xyz -0.350 0.000 0.000))
+    (scale (xyz 1.000 1.000 1.000))
+    (rotate (xyz 0.000 0.000 90.000))
+  )
 )
