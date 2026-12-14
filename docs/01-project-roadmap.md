@@ -1,156 +1,91 @@
-# Xilinx JTAG-HS3 调试器全流程开发方案
+# Xilinx JTAG + UART 二合一调试器全流程开发方案 (v1.0 冻结版)
 
-本文档定义了从需求确认、原理图设计、PCB 版图、制板贴片、硬件调试、EEPROM 烧录到 FPGA 实机验证的完整工程交付流程、阶段验收标准与风险控制措施。
+本文档定义了基于 **FT2232HL + 双路 TXU0304PWR + KiCad 10** 的 Xilinx JTAG+UART 调试器从需求冻结、原理图设计、4 层 PCB 版图、制板手焊、硬件调试、EEPROM 烧录到 FPGA/Zynq 实机验证的完整工程流程。
 
 ---
 
-## 1. 全流程总览
+## 1. 已冻结设计基线（Phase 1 确认结果）
+
+| 决策项 | 最终冻结方案 |
+| :--- | :--- |
+| **EDA 工具** | **KiCad 10**（项目内自带完全独立的 `.kicad_sym` 符号库与 `.pretty` 封装库，开箱即用无缺库） |
+| **主控芯片** | **FTDI `FT2232HL` (LQFP-64, 0.5 mm 间距)**，双通道并行：Channel A = 30 MHz JTAG，Channel B = 12 Mbps UART |
+| **软件生态模式** | **模式 A：AMD/Xilinx 官方 UG908 `program_ftdi` 原生模式**（合法开源，Vivado/Vitis 原生识别 JTAG+UART，兼容 OpenOCD） |
+| **电平转换方案** | **2× TI `TXU0304PWR` (TSSOP-14, 0.65 mm 间距)**，JTAG 与 UART 均支持 **1.1 V ~ 5.5 V** + `Ioff` 断电隔离 |
+| **手焊友好策略** | 全板无 QFN / 无 USON / 无 BGA；阻容/LED/磁珠统一 **0603**（若后续希望更小体积可局部改 0402）；ESD 选用带引脚 `USBLC6-2SC6` / `SRV05-4` (SOT-23-6) |
+| **目标端 JTAG 接口** | **2×7 2.0 mm 防呆牛角座 (Box Header) + 14-Pin 2.0 mm 灰排线** |
+| **目标端 UART 接口** | **4-Pin 2.54 mm 排针**（`VREF_U / TXD / RXD / GND`）+ **3-Pin 2.54 mm 电压选择跳线帽**（`VREF` / `3V3`） |
+
+---
+
+## 2. 全流程里程碑
 
 ```mermaid
 flowchart LR
-    P0["Phase 0\n仓库初始化与方案设计"] --> P1["Phase 1\n需求冻结与器件定型"]
-    P1 --> P2["Phase 2\n原理图设计与评审"]
-    P2 --> P3["Phase 3\n4层PCB设计与DFM"]
-    P3 --> P4["Phase 4\n打样贴片与冒烟测试"]
-    P4 --> P5["Phase 5\nEEPROM烧录与实机验证"]
-    P5 --> P6["Phase 6\n外壳结构与量产归档"]
+    P0["Phase 0\n仓库初始化与论证"] --> P1["Phase 1\n需求冻结 (FT2232HL)"]
+    P1 --> P2["Phase 2\nKiCad 10 原理图与核验"]
+    P2 --> P3["Phase 3\n4层PCB布局布线"]
+    P3 --> P4["Phase 4\nKiCad10复检与打样手焊"]
+    P4 --> P5["Phase 5\nprogram_ftdi烧录与实测"]
+    P5 --> P6["Phase 6\n外壳设计与量产归档"]
 ```
 
 ---
 
-## 2. 分阶段执行计划与交付物
+## 3. 分阶段执行与验收标准
 
-### Phase 0：项目初始化与架构规划（当前已完成）
-- **目标**：搭建规范的 Git 硬件工程仓库，完成系统级方案论证、芯片选型及硬件设计规格书编写。
-- **交付物**：
-  - Git 仓库初始化与标准目录结构
-  - 全流程开发方案 (`docs/01-project-roadmap.md`)
-  - 详细硬件设计规格书 (`docs/02-hardware-design-spec.md`)
-
----
-
-### Phase 1：需求冻结与 EDA 工具链确认
-- **目标**：与需求方对齐所有不可逆的设计边界，避免原理图和 PCB 返工。
-- **需确认的关键决策项**：
-  1. **EDA 工具选型**：
-     - **KiCad 8/9（推荐）**：完全开源、纯文本 S-Expression 格式，最适合 Git 版本管理与自动化脚本辅助生成/校验，嘉立创可直接下单打样贴片。
-     - **立创 EDA 专业版**：内置立创商城封装库与 SMT 贴片一键关联，但工程文件适合通过导出包归档。
-  2. **USB 接口形式**：
-     - USB Type-C 16-Pin 母座（推荐，主流且耐插拔） vs Micro-USB / USB-A 公头直插。
-  3. **主控封装形式**：
-     - `FT232HL` (LQFP-48, 0.5mm 间距)：易于手焊/返修，板面积略大。
-     - `FT232HQ` (QFN-48, 0.5mm 间距)：体积小巧（适合做超迷你壳体），需热风枪或 SMT 贴片。
-  4. **目标端接口布局**：
-     - 标配 14-Pin 2.0mm 双排母座（直插 Xilinx 开发板标准 2×7 排针，如原版 HS3）或 14-Pin 2.0mm 牛角座（配合 2mm 灰排线）；
-     - 是否同时预留 6-Pin 2.54mm 杜邦排针焊盘（方便飞线调试非标板卡）。
-  5. **默认软件生态模式**：
-     - **模式 A（推荐默认焊接）**：AMD/Xilinx UG908 `program_ftdi` 官方原生模式（Vivado/Vitis 原生识别，合法无版权风险，且支持 OpenOCD）；
-     - **模式 B（0Ω 跳线切换）**：Digilent JTAG-HS3 控制脚映射模式。
-- **出口准入标准**：所有选项定型并记录为硬件冻结基线（Tag `v0.1-spec-freeze`）。
-
----
-
-### Phase 2：原理图设计与多重评审
-- **目标**：完成模块化、清晰可读的原理图设计，确保电气逻辑与官方数据手册 100% 吻合。
-- **实施步骤**：
-  1. **建库与器件核对**：建立/校验 `FT232HL`、`TXU0304`、`93LC56BT-I/OT`、`SN74LVC1G07`、`USBLC6-2SC6`、`USB-C-16P` 等全部符号与封装，核对每一个引脚编号及 LCSC/立创商城现货编号（C 编号）。
-  2. **模块化原理图绘制**：
-     - Sheet 1 / 模块 A：USB Type-C 输入、ESD 防护、500mA 过流保护与 3.3V LDO 电源树
-     - Sheet 2 / 模块 B：FT232HL 核心电路（电源去耦、`VPHY`/`VPLL` 磁珠隔离、12MHz 晶振、`REF` 精密电阻、复位与测试脚）
-     - Sheet 3 / 模块 C：`93LC56B` 16-bit EEPROM 电路（含 2.2kΩ/10kΩ 防总线冲突网络）
-     - Sheet 4 / 模块 D：双模兼容控制矩阵（0Ω 选焊）、`TXU0304` 1.1V–5.5V 高速电平转换、`SN74LVC1G07` 开漏 `PS_SRST_B` 缓冲、JTAG ESD 保护及 14-Pin/6-Pin 目标接口
-     - Sheet 5 / 模块 E：状态指示灯（PWR、VREF 高阻检测灯、ACT 活动灯）
-  3. **ERC 自动检查 + 人工 Checklist 审查**：
-     - 核对 FT232HL 电源模式（3.3V 外置 LDO 与 `VREGIN`/`VCCD`/`VCORE`/`VCCA` 接法）
-     - 核对 USB `D+`/`D-` 极性、CC1/CC2 独立 5.1kΩ 下拉
-     - 核对 `93LC56B` 必须是 **16-bit (B后缀)**，`DI`/`DO` 串接 2.2kΩ 防总线争用
-     - 核对 `TXU0304` 方向：TCK/TDI/TMS 为 `A → B`（FT232H → 目标），TDO 为 `B → A`（目标 → FT232H）
-     - 核对 14-Pin 2.0mm 接口俯视/仰视引脚序（母座镜像防反接核验！）
-- **交付物**：原理图工程文件、原理图 PDF、完整 BOM 初稿、评审 Checklist 报告。
-
----
+### Phase 2：KiCad 10 原理图设计与多重核验
+- **核心核验清单**：
+  1. **FT2232HL 全部 64 引脚对照 `DS_FT2232H` 逐一核对**：
+     - `VREGIN (Pin 50)` = `+3V3`；`VREGOUT (Pin 49)` = `+1V8` 输出 → 接 `VCORE (Pins 12, 37, 64)` 及 `3.3 μF` + 3× `0.1 μF` 去耦；
+     - `VPHY (Pin 4)` 与 `VPLL (Pin 9)` 各自经独立 `600 Ω @ 100 MHz` 磁珠 + `4.7 μF // 0.1 μF` 滤自 `+3V3`；
+     - `VCCIO (Pins 20, 31, 42, 56)` 全部接 `+3V3` 且就近配 `0.1 μF`；
+     - `REF (Pin 6)` 接 `12.0 kΩ ±1%` 到 GND；`TEST (Pin 13)` 直接接地；`~RESET (Pin 14)` 经 `10 kΩ` 上拉 + `0.1 μF` 对地。
+  2. **EEPROM (`93LC56BT-I/OT`, SOT-23-6)**：`Pin 1=DO, 2=VSS, 3=DI, 4=CLK, 5=CS, 6=VCC`；`EEDATA` 直连 `DI` 并经 `2.2 kΩ` 连 `DO`，加 `10 kΩ` 上拉。
+  3. **JTAG 电平转换 (`U4: TXU0304PWR`)**：`A1(TCK)/A2(TDI)/A3(TMS) → B1Y/B2Y/B3Y` 经 `33 Ω` 串阻至牛角座，`B4(TDO) → A4Y` 回主控；`ADBUS5 (OE_B)` 经 `SN74LVC1G04DBVR` 反相驱动 `TXU0304 OE`（高有效），另预留 `0 Ω` 焊盘可强制常开调试。
+  4. **Zynq 复位 (`U6: SN74LVC1G07DBVR`)**：`ADBUS7 (SRST_B)` 输入 → 开漏输出经 `100 Ω` 接 14-Pin 牛角座 Pin 14。
+  5. **UART 电平转换 (`U5: TXU0304PWR`)**：`BDBUS0 (TXD) → A1 → B1Y`（经 `33 Ω`），`B4 (RXD) → A4Y → BDBUS1`；未用输入 `A2/A3` 接地；`VCCB` 经 3-Pin 跳线帽在 `VREF` 与 `+3V3` 间选择。
+  6. **自动化检查**：运行脚本检查无孤立网络、无重复位号、无错连引脚，并在 KiCad 10 中执行 ERC（0 Error）。
 
 ### Phase 3：4 层 PCB 布局布线与 DFM 审查
-- **目标**：在紧凑尺寸内实现优异的 USB 2.0 HS（480 Mbps）与 30 MHz JTAG 信号完整性及良好可制造性。
-- **实施步骤**：
-  1. **板框与叠层定义**：
-     - 推荐尺寸：约 **52 mm × 24 mm**（紧凑 U 盘形态，可适配 3D 打印或铝合金外壳），固定孔/外壳定位槽预留；
-     - 推荐叠层：嘉立创标准 4 层板（`JLC04161H-7628` 或 `JLC04161H-3313`，1.6mm 板厚，1oz 外层铜厚）：
-       - L1 (Top)：核心器件 + USB 差分线 + JTAG 信号线
-       - L2 (Inner1)：**完整 GND 参考平面**（不可被电源/信号线切割！）
-       - L3 (Inner2)：3.3V / 5V / VREF 电源分区 + 少量低速控制线
-       - L4 (Bottom)：辅助去耦电容、丝印标识、测试点（TP）
-  2. **分区布局原则**：
-     - 信号流单向直线布局：`USB-C → USBLC6 → FT232HL → TXU0304/LVC1G07 → JTAG ESD → 14-Pin JTAG`；
-     - 12MHz 晶振紧贴 FT232HL `OSCI`/`OSCO` 引脚，下方内层铺地屏蔽，禁止其他走线穿越；
-     - 去耦电容紧贴各电源引脚（< 2mm），先经电容焊盘再进 IC 引脚。
-  3. **高速布线与阻抗控制**：
-     - USB `D+`/`D-` 按板厂叠层参数精准计算 **90Ω ±10% 差分阻抗**，等长误差 `< 0.5 mm`，全程参考 L2 完整地平面，尽量不打过孔；
-     - JTAG `TCK`/`TMS`/`TDI`/`TDO` 走 50Ω 单端线，源端靠近驱动侧放置 22Ω~33Ω 串联匹配电阻，TCK 两侧包地或保持 ≥3W 间距防串扰；
-     - `VREF` 电源走线加粗（≥0.4mm）并就近放置 0.1μF + 1μF 去耦电容（避免过大容性负载冲击目标板热插拔）。
-  4. **DRC / DFM 检查与制造输出**：
-     - 通过 KiCad DRC（0 Error, 0 Unconnected）；
-     - 使用嘉立创 DFM 工具审查焊盘间距、丝印盖焊盘、阻抗线宽、最小孔径（≥0.3mm 过孔 / 0.6mm 焊盘）；
-     - 导出 Gerber + Drill（Excellon）+ BOM + 贴片坐标文件（CPL）+ 3D STEP 模型。
-- **交付物**：PCB 工程文件、Gerber 压缩包、SMT BOM & CPL 文件、3D 渲染图与 STEP 模型。
+- **板框与叠层**：
+  - 尺寸：**76 mm × 42 mm**（适合 0603 手焊 + LQFP-64 + 双 TSSOP-14 + 2×7 2.0mm 牛角座 + 4-Pin UART 排针 + 3-Pin 跳线，预留 4× M2.5 安装孔）；
+  - 叠层：嘉立创标准 4 层板 `JLC04161H-3313`（1.6 mm，L1 信号/器件、**L2 完整 GND 平面**、L3 电源层 `+3V3/+5V/+1V8/VREF`、L4 辅信号/GND 铺铜与丝印速查表）。
+- **关键走线约束**：
+  - USB `D+`/`D-`：L1 走 90 Ω 差分对（基于 `JLC04161H-3313` 参数：线宽 `0.15 mm`、间距 `0.15 mm`），穿行 `USBLC6-2SC6`，尽量等长无换层；
+  - 12 MHz 晶振紧贴 FT2232HL Pin 2/3，外围 GND 过孔包地；
+  - JTAG 信号线走 50 Ω 单端线（线宽 `0.20 mm`），源端 33 Ω 靠近 `TXU0304` 输出端，ESD `SRV05-4` 紧贴 2×7 牛角座摆放。
+
+### Phase 4：KiCad 10 最终复检、打样与手焊
+1. 在 KiCad 10 中打开 `hardware/jtag_hs3.kicad_pro`：
+   - 原理图按 `F8`（如修改过）并执行 **ERC**；
+   - PCB 按 `B` 重新填充铺铜区并执行 **DRC**（确认 0 Error）；
+   - 按嘉立创 4 层免费/标准工艺要求导出 Gerber + Excellon 钻孔文件下单。
+2. 手焊顺序建议：**FT2232HL (LQFP-64) → USB-C 16P → TXU0304PWR ×2 → SOT-23 器件 (LDO/EEPROM/ESD/逻辑门/MOS) → 12MHz 晶振 → 0603 阻容/磁珠/LED → 牛角座/排针插件**。
+
+### Phase 5：硬件上电、EEPROM 烧录与实机验证
+1. **冷态测阻值**：`5V-GND`、`3V3-GND`、`1V8-GND`、`VREF-GND` 均无短路。
+2. **空载上电**：限流 5V/150mA 上电，核验 `+3V3 = 3.30V ± 3%`、`+1V8 = 1.80V ± 5%`、`PWR` 绿灯亮，PC 枚举出双通道 FTDI 设备。
+3. **烧录 EEPROM**：在 Vivado Tcl Console 或命令行运行：
+   ```bash
+   program_ftdi -write -ftdi FT2232H -serial HS3U0001 -vendor "Xilinx" -board "JTAG-UART-FT2232H" -desc "Custom FT2232H JTAG+UART Debugger"
+   ```
+   重新插拔 USB 后，检查：
+   - Vivado Hardware Manager 识别出 Xilinx FTDI JTAG 设备；
+   - 系统设备管理器出现 1 个独立串口（Channel B），短接串口 `TXD-RXD`（跳线帽置 `3V3`）回环收发正常且 TX/RX LED 闪烁。
+4. **FPGA / Zynq 实机验证**：
+   - 分别接入 1.8V / 3.3V 目标板，确认 `VREF` 蓝灯亮且电平无误；
+   - Vivado 在 **6 MHz → 15 MHz → 30 MHz** 连续下载 Bitstream、ILA 采样及 QSPI 烧录；
+   - Zynq 板卡验证 `PS_SRST_B` 硬件复位 + Channel B 串口打印 U-Boot/Linux 控制台日志并行稳定工作。
 
 ---
 
-### Phase 4：打样、贴片焊接与硬件上电测试
-- **目标**：验证硬件电源、时钟与 USB 基础通信正常，杜绝短路或反接损坏。
-- **测试步骤（严格按序执行）**：
-  1. **冷态外观与阻值检测**：
-     - 目视/放大镜检查 QFP/TSSOP 引脚连锡、立碑、极性方向（USB-C、FT232HL、TXU0304、LDO、TVS、LED）；
-     - 万用表二极管/电阻档测量 `5V-GND`、`3.3V-GND`、`1.8V(VCORE)-GND`、`VREF-GND` 对地阻抗，确认无短路。
-  2. **空载上电冒烟测试**：
-     - 优先通过限流电源（5V / 150mA 限流）或带过流保护的 USB Hub 上电；
-     - 测量静态电流（正常约 40mA ~ 70mA）；
-     - 测量关键电压：`VBUS ≈ 5.0V`、`3V3 = 3.30V ± 3%`、`VCORE / VCCA ≈ 1.80V ± 5%`；
-     - 确认 PWR 绿灯亮，VREF 灯灭（未接目标板）。
-  3. **USB 枚举检测**：
-     - 接入 PC，设备管理器/lsusb 应识别到 `FTDI Single RS232-HS`（默认空白 EEPROM 时 VID=`0403`, PID=`6014`）；
-     - 示波器抽测 12MHz 晶振波形（如无法枚举时优先排查晶振、USB 差分、`RESET#` 及 `REF` 12kΩ 电阻）。
+## 4. 关键风险控制表
 
----
-
-### Phase 5：EEPROM 烧录与 FPGA 实机验证
-- **目标**：写入合法且正确的 EEPROM 配置，完成 Vivado / Vitis / OpenOCD 全功能实测。
-- **实施步骤**：
-  1. **EEPROM 烧录**：
-     - **模式 A（推荐，AMD/Xilinx 官方方式）**：在 Vivado Tcl Console 或命令行运行：
-       ```tcl
-       program_ftdi -write -ftdi FT232H -serial HS3DIY001 -vendor "Xilinx" -board "JTAG-HS3-Custom" -desc "Custom FT232H JTAG Debugger"
-       ```
-       断电重新插拔 USB 后，检查是否识别为 Xilinx FTDI JTAG 设备。
-     - **模式 B（OpenOCD / Digilent 映射测试）**：通过 `FT_PROG` 写入标准 FT232H 配置或使用 OpenOCD `digilent_jtag_hs3.cfg` 直接驱动验证。
-  2. **电气电平与环回测试**：
-     - 用外部可调电源向 `VREF` 依次输入 **1.2V / 1.8V / 2.5V / 3.3V / 5.0V**，验证 VREF 指示灯状态及 `TCK/TMS/TDI` 输出高电平幅值精准跟随 `VREF`；
-     - 断开 `VREF`（0V）时验证目标端引脚呈高阻态（无倒灌电压 < 0.1V）；
-     - 触发复位命令验证 Pin 14 (`PS_SRST_B`) 开漏拉低动作正常。
-  3. **FPGA / Zynq 实机回归测试**：
-     - Vivado Hardware Manager 扫描目标 FPGA/Zynq JTAG 链，读取 IDCODE；
-     - 测试不同 TCK 频率：**6 MHz → 15 MHz → 30 MHz** 连续下载 Bitstream 与 ILA 在线抓波形稳定性；
-     - 测试 QSPI Flash 烧录（验证大文件长时间传输无丢包、无发热异常）；
-     - Zynq-7000 / Zynq UltraScale+ 平台测试 Vitis 软核/ARM 硬核在线 Debug 及 `PS_SRST_B` 硬件复位。
-
----
-
-### Phase 6：外壳设计与项目归档
-- **目标**：提升实用性与可靠性，防止桌面金属短路。
-- **交付物**：
-  - 基于 PCB 3D STEP 设计的上下卡扣式外壳（支持 3D 打印树脂/尼龙或 CNC 加工）；
-  - 最终发布版 Release Tag（`v1.0`），整理完整生产包、烧录工具脚本与故障排查手册。
-
----
-
-## 3. 主要工程风险与规避措施
-
-| 风险项 | 潜在后果 | 预防与规避措施 |
-|---|---|---|
-| **EEPROM 型号买错**（如买了 8-bit 的 `93LC56A` 而非 16-bit `93LC56B`） | FT232H 无法读取配置或写入失败 | BOM 强制锁定 `93LC56BT-I/OT`（Microchip 16-bit 组织），原理图显式标注 |
-| **EEPROM `DI`/`DO` 直连冲突** | 读写 EEPROM 失败 | 严格按 FTDI 数据手册：`EEDATA` 直连 `DI`，并通过 `2.2kΩ` 电阻接 `DO`，`EEDATA` 侧加 `10kΩ` 上拉至 3.3V |
-| **14-Pin 2.0mm 母座引脚镜像反接** | 插上 FPGA 板卡导致 VREF/GND 短路烧板 | 原理图与 PCB 封装双重核验 Top/Bottom 视角，并在 PCB 丝印清楚标注 `Pin1(GND)`、`Pin2(VREF)` 及防呆缺口位置 |
-| **电平转换芯片不支持 5V 或低至 1.2V** | 接 5V 老板卡烧芯片，或接 1.2V UltraScale+ 无法识别 | 选用 TI `TXU0304`（1.1V~5.5V 全覆盖 + `Ioff` 断电隔离） |
-| **VREF 指示灯直接从 VREF 取电过大** | 目标板弱电流 VREF 被拉低导致通信失败 | 采用超低导通阈值 N-MOSFET（如 `BSS138` / `2N7002`）栅极检测 VREF，LED 电流由本地 3.3V 提供，对 VREF 仅消耗微安级电流 |
-| **Vivado 驱动/EEPROM 生态冲突** | 烧录后 Vivado 无法识别或 OE 逻辑反相 | 通过 0Ω 配置电阻兼容 `program_ftdi` 官方模式（推荐默认）与 Digilent HS3 控制模式，杜绝软件锁定风险 |
-| **USB 2.0 HS 信号完整性不佳** | 降速为全速（12Mbps）或频繁掉线 | 采用 4 层板确保 L2 完整地平面、严格 90Ω 差分阻抗、选用低结电容 TVS（`USBLC6-2SC6`） |
+| 风险项 | 规避措施 |
+| :--- | :--- |
+| `FT2232HL` 的 `VREGOUT` 忘记接 `VCORE` | 原理图显式命名 `+1V8` 电源网络并连接 Pin 49 → Pin 12/37/64，配 `3.3 μF + 3×0.1 μF` 去耦 |
+| 误买 `93LC56A` (8-bit) 导致无法烧录 | BOM 强制锁定 `93LC56BT-I/OT` (16-bit)，SOT-23-6 引脚 `1:DO, 2:VSS, 3:DI, 4:CLK, 5:CS, 6:VCC` 已对照 Microchip 原厂手册核验 |
+| 2×7 2.0mm 牛角座引脚顺序与灰排线反接 | 按标准 Xilinx 2×7 编号（奇数脚全 GND，偶数脚 2=VREF, 4=TMS, 6=TCK, 8=TDO, 10=TDI, 12=NC, 14=SRST），PCB 丝印标明 Pin 1 三角与缺口朝向 |
+| 1.8V 目标板接 3.3V 串口烧毁 IO | UART 通道配备独立 `TXU0304PWR` + 跳线帽，连低压板卡时将跳线帽插至 `VREF` 侧即可自动同步目标电压 |
+| 手焊无引脚封装困难 | 整板淘汰所有 QFN/USON/0402，全部采用外露引脚封装 + 0603 阻容 |

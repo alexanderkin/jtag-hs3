@@ -1,0 +1,12 @@
+(footprint "TestPoint_1.2mm"
+  (version 20240108)
+  (generator "jtag_hs3_gen")
+  (generator_version "1.0")
+  (layer "F.Cu")
+  (descr "SMD Test Point 1.2mm")
+  (attr smd)
+  (fp_text reference "REF**" (at 0 -1.200) (layer "F.SilkS") (uuid "0ca87be9-a8e5-5d24-b87d-5d2c3aa49841") (effects (font (size 0.8 0.8) (thickness 0.15))))
+  (fp_text value "TestPoint_1.2mm" (at 0 1.200) (layer "F.Fab") (uuid "a1c576d6-5853-5cfd-9a07-3123bf351677") (effects (font (size 0.8 0.8) (thickness 0.15))))
+  (fp_rect (start -0.850 -0.850) (end 0.850 0.850) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd") (uuid "e05068d5-042f-56de-a56e-ccaa723c93fc"))
+  (pad "1" smd circle (at 0.000 0.000) (size 1.200 1.200) (layers "F.Cu" "F.Paste" "F.Mask") (uuid "ef395855-dcfa-5fda-acb5-e8a78303629a"))
+)

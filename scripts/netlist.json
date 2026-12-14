@@ -1,0 +1,1879 @@
+{
+  "components": [
+    {
+      "ref": "J1",
+      "value": "USB-C-16P",
+      "footprint": "USB_C_Receptacle_16P",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R1",
+      "value": "5.1k 1%",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R2",
+      "value": "5.1k 1%",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R3",
+      "value": "1M",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C1",
+      "value": "4.7nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "D6",
+      "value": "USBLC6-2SC6",
+      "footprint": "SOT-23-6",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "F1",
+      "value": "500mA",
+      "footprint": "F_0805",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "FB1",
+      "value": "600R@100MHz",
+      "footprint": "FB_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "U2",
+      "value": "TLV75533PDBVR",
+      "footprint": "SOT-23-5",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C2",
+      "value": "10uF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C3",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C4",
+      "value": "10uF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C5",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "U1",
+      "value": "FT2232HL",
+      "footprint": "LQFP-64_10x10mm_P0.5mm",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "Y1",
+      "value": "12MHz 18pF",
+      "footprint": "Crystal_SMD_3225_4P",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C19",
+      "value": "27pF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C20",
+      "value": "27pF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R4",
+      "value": "12k 1%",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R5",
+      "value": "10k",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C21",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R6",
+      "value": "10k",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R7",
+      "value": "10k",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R8",
+      "value": "10k",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "FB2",
+      "value": "600R@100MHz",
+      "footprint": "FB_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "FB3",
+      "value": "600R@100MHz",
+      "footprint": "FB_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C15",
+      "value": "4.7uF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C16",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C17",
+      "value": "4.7uF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C18",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C7",
+      "value": "4.7uF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C8",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C9",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C10",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C6",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C11",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C12",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C13",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C14",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "U3",
+      "value": "93LC56BT-I/OT",
+      "footprint": "SOT-23-6",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R9",
+      "value": "2.2k",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R10",
+      "value": "10k",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R11",
+      "value": "10k",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R12",
+      "value": "10k",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C22",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "U7",
+      "value": "SN74LVC1G04DBVR",
+      "footprint": "SOT-23-5",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C23",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "U4",
+      "value": "TXU0304PWR",
+      "footprint": "TSSOP-14_4.4x5mm_P0.65mm",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R17",
+      "value": "100k",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R13",
+      "value": "33R",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R14",
+      "value": "33R",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R15",
+      "value": "33R",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R18",
+      "value": "33R",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C24",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C25",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C26",
+      "value": "1uF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "U6",
+      "value": "SN74LVC1G07DBVR",
+      "footprint": "SOT-23-5",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R16",
+      "value": "100R",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C27",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "D9",
+      "value": "ESD5Z5.0T1G",
+      "footprint": "SOD-323",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "D7",
+      "value": "SRV05-4",
+      "footprint": "SOT-23-6",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "J2",
+      "value": "Xilinx_JTAG_14P_2mm",
+      "footprint": "PinHeader_2x07_P2.00mm_Box",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "J4",
+      "value": "VREF_SEL_3P",
+      "footprint": "PinHeader_1x03_P2.54mm",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "U5",
+      "value": "TXU0304PWR",
+      "footprint": "TSSOP-14_4.4x5mm_P0.65mm",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R19",
+      "value": "10k",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R20",
+      "value": "33R",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R21",
+      "value": "33R",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C28",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C29",
+      "value": "100nF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "C30",
+      "value": "1uF",
+      "footprint": "C_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "D8",
+      "value": "SRV05-4",
+      "footprint": "SOT-23-6",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "J3",
+      "value": "UART_4P_2.54mm",
+      "footprint": "PinHeader_1x04_P2.54mm",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R22",
+      "value": "1k",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "D1",
+      "value": "PWR_GRN",
+      "footprint": "LED_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R23",
+      "value": "1k",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "D2",
+      "value": "RDY_ORG",
+      "footprint": "LED_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R24",
+      "value": "10k",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R25",
+      "value": "1M",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "Q1",
+      "value": "DMN2075U-7",
+      "footprint": "SOT-23",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R26",
+      "value": "1k",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "D3",
+      "value": "VREF_BLU",
+      "footprint": "LED_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R27",
+      "value": "1k",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "D4",
+      "value": "TX_YEL",
+      "footprint": "LED_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "R28",
+      "value": "1k",
+      "footprint": "R_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "D5",
+      "value": "RX_GRN",
+      "footprint": "LED_0603",
+      "on_board": true,
+      "in_bom": true
+    },
+    {
+      "ref": "TP1",
+      "value": "POR_B",
+      "footprint": "TestPoint_1.2mm",
+      "on_board": true,
+      "in_bom": false
+    },
+    {
+      "ref": "TP2",
+      "value": "+3V3",
+      "footprint": "TestPoint_1.2mm",
+      "on_board": true,
+      "in_bom": false
+    },
+    {
+      "ref": "TP3",
+      "value": "+1V8",
+      "footprint": "TestPoint_1.2mm",
+      "on_board": true,
+      "in_bom": false
+    },
+    {
+      "ref": "TP4",
+      "value": "VREF",
+      "footprint": "TestPoint_1.2mm",
+      "on_board": true,
+      "in_bom": false
+    },
+    {
+      "ref": "TP5",
+      "value": "GND",
+      "footprint": "TestPoint_1.2mm",
+      "on_board": true,
+      "in_bom": false
+    },
+    {
+      "ref": "H1",
+      "value": "M2.5_NPTH",
+      "footprint": "MountingHole_2.7mm_M2.5",
+      "on_board": true,
+      "in_bom": false
+    },
+    {
+      "ref": "H2",
+      "value": "M2.5_NPTH",
+      "footprint": "MountingHole_2.7mm_M2.5",
+      "on_board": true,
+      "in_bom": false
+    },
+    {
+      "ref": "H3",
+      "value": "M2.5_NPTH",
+      "footprint": "MountingHole_2.7mm_M2.5",
+      "on_board": true,
+      "in_bom": false
+    },
+    {
+      "ref": "H4",
+      "value": "M2.5_NPTH",
+      "footprint": "MountingHole_2.7mm_M2.5",
+      "on_board": true,
+      "in_bom": false
+    }
+  ],
+  "nets": {
+    "+1V8": [
+      [
+        "C10",
+        "1"
+      ],
+      [
+        "C7",
+        "1"
+      ],
+      [
+        "C8",
+        "1"
+      ],
+      [
+        "C9",
+        "1"
+      ],
+      [
+        "TP3",
+        "1"
+      ],
+      [
+        "U1",
+        "12"
+      ],
+      [
+        "U1",
+        "37"
+      ],
+      [
+        "U1",
+        "49"
+      ],
+      [
+        "U1",
+        "64"
+      ]
+    ],
+    "+3V3": [
+      [
+        "C11",
+        "1"
+      ],
+      [
+        "C12",
+        "1"
+      ],
+      [
+        "C13",
+        "1"
+      ],
+      [
+        "C14",
+        "1"
+      ],
+      [
+        "C22",
+        "1"
+      ],
+      [
+        "C23",
+        "1"
+      ],
+      [
+        "C24",
+        "1"
+      ],
+      [
+        "C27",
+        "1"
+      ],
+      [
+        "C28",
+        "1"
+      ],
+      [
+        "C4",
+        "1"
+      ],
+      [
+        "C5",
+        "1"
+      ],
+      [
+        "C6",
+        "1"
+      ],
+      [
+        "FB2",
+        "1"
+      ],
+      [
+        "FB3",
+        "1"
+      ],
+      [
+        "J4",
+        "3"
+      ],
+      [
+        "R10",
+        "1"
+      ],
+      [
+        "R11",
+        "1"
+      ],
+      [
+        "R12",
+        "1"
+      ],
+      [
+        "R19",
+        "1"
+      ],
+      [
+        "R22",
+        "1"
+      ],
+      [
+        "R23",
+        "1"
+      ],
+      [
+        "R26",
+        "1"
+      ],
+      [
+        "R27",
+        "1"
+      ],
+      [
+        "R28",
+        "1"
+      ],
+      [
+        "R5",
+        "1"
+      ],
+      [
+        "R6",
+        "1"
+      ],
+      [
+        "R7",
+        "1"
+      ],
+      [
+        "R8",
+        "1"
+      ],
+      [
+        "TP2",
+        "1"
+      ],
+      [
+        "U1",
+        "20"
+      ],
+      [
+        "U1",
+        "31"
+      ],
+      [
+        "U1",
+        "42"
+      ],
+      [
+        "U1",
+        "50"
+      ],
+      [
+        "U1",
+        "56"
+      ],
+      [
+        "U2",
+        "5"
+      ],
+      [
+        "U3",
+        "6"
+      ],
+      [
+        "U4",
+        "1"
+      ],
+      [
+        "U5",
+        "1"
+      ],
+      [
+        "U6",
+        "5"
+      ],
+      [
+        "U7",
+        "5"
+      ]
+    ],
+    "+3V3_PHY": [
+      [
+        "C15",
+        "1"
+      ],
+      [
+        "C16",
+        "1"
+      ],
+      [
+        "FB2",
+        "2"
+      ],
+      [
+        "U1",
+        "4"
+      ]
+    ],
+    "+3V3_PLL": [
+      [
+        "C17",
+        "1"
+      ],
+      [
+        "C18",
+        "1"
+      ],
+      [
+        "FB3",
+        "2"
+      ],
+      [
+        "U1",
+        "9"
+      ]
+    ],
+    "+5V_F": [
+      [
+        "C2",
+        "1"
+      ],
+      [
+        "C3",
+        "1"
+      ],
+      [
+        "FB1",
+        "2"
+      ],
+      [
+        "U2",
+        "1"
+      ],
+      [
+        "U2",
+        "3"
+      ]
+    ],
+    "+5V_PROT": [
+      [
+        "F1",
+        "2"
+      ],
+      [
+        "FB1",
+        "1"
+      ]
+    ],
+    "+5V_USB": [
+      [
+        "D6",
+        "5"
+      ],
+      [
+        "F1",
+        "1"
+      ],
+      [
+        "J1",
+        "A4"
+      ],
+      [
+        "J1",
+        "B9"
+      ]
+    ],
+    "EE_CLK": [
+      [
+        "R11",
+        "2"
+      ],
+      [
+        "U1",
+        "62"
+      ],
+      [
+        "U3",
+        "4"
+      ]
+    ],
+    "EE_CS": [
+      [
+        "R10",
+        "2"
+      ],
+      [
+        "U1",
+        "63"
+      ],
+      [
+        "U3",
+        "5"
+      ]
+    ],
+    "EE_DATA": [
+      [
+        "R12",
+        "2"
+      ],
+      [
+        "R9",
+        "1"
+      ],
+      [
+        "U1",
+        "61"
+      ],
+      [
+        "U3",
+        "3"
+      ]
+    ],
+    "FT_PWREN_N": [
+      [
+        "D2",
+        "1"
+      ],
+      [
+        "U1",
+        "60"
+      ]
+    ],
+    "FT_REF": [
+      [
+        "R4",
+        "1"
+      ],
+      [
+        "U1",
+        "6"
+      ]
+    ],
+    "FT_RESET_N": [
+      [
+        "C21",
+        "1"
+      ],
+      [
+        "R5",
+        "2"
+      ],
+      [
+        "U1",
+        "14"
+      ]
+    ],
+    "FT_TCK": [
+      [
+        "U1",
+        "16"
+      ],
+      [
+        "U4",
+        "2"
+      ]
+    ],
+    "FT_TDI": [
+      [
+        "U1",
+        "17"
+      ],
+      [
+        "U4",
+        "3"
+      ]
+    ],
+    "FT_TDO": [
+      [
+        "U1",
+        "18"
+      ],
+      [
+        "U4",
+        "5"
+      ]
+    ],
+    "FT_TMS": [
+      [
+        "U1",
+        "19"
+      ],
+      [
+        "U4",
+        "4"
+      ]
+    ],
+    "FT_UART_RXD": [
+      [
+        "D5",
+        "1"
+      ],
+      [
+        "U1",
+        "39"
+      ],
+      [
+        "U5",
+        "5"
+      ]
+    ],
+    "FT_UART_TXD": [
+      [
+        "D4",
+        "1"
+      ],
+      [
+        "U1",
+        "38"
+      ],
+      [
+        "U5",
+        "2"
+      ]
+    ],
+    "GND": [
+      [
+        "C1",
+        "2"
+      ],
+      [
+        "C10",
+        "2"
+      ],
+      [
+        "C11",
+        "2"
+      ],
+      [
+        "C12",
+        "2"
+      ],
+      [
+        "C13",
+        "2"
+      ],
+      [
+        "C14",
+        "2"
+      ],
+      [
+        "C15",
+        "2"
+      ],
+      [
+        "C16",
+        "2"
+      ],
+      [
+        "C17",
+        "2"
+      ],
+      [
+        "C18",
+        "2"
+      ],
+      [
+        "C19",
+        "2"
+      ],
+      [
+        "C2",
+        "2"
+      ],
+      [
+        "C20",
+        "2"
+      ],
+      [
+        "C21",
+        "2"
+      ],
+      [
+        "C22",
+        "2"
+      ],
+      [
+        "C23",
+        "2"
+      ],
+      [
+        "C24",
+        "2"
+      ],
+      [
+        "C25",
+        "2"
+      ],
+      [
+        "C26",
+        "2"
+      ],
+      [
+        "C27",
+        "2"
+      ],
+      [
+        "C28",
+        "2"
+      ],
+      [
+        "C29",
+        "2"
+      ],
+      [
+        "C3",
+        "2"
+      ],
+      [
+        "C30",
+        "2"
+      ],
+      [
+        "C4",
+        "2"
+      ],
+      [
+        "C5",
+        "2"
+      ],
+      [
+        "C6",
+        "2"
+      ],
+      [
+        "C7",
+        "2"
+      ],
+      [
+        "C8",
+        "2"
+      ],
+      [
+        "C9",
+        "2"
+      ],
+      [
+        "D1",
+        "1"
+      ],
+      [
+        "D6",
+        "2"
+      ],
+      [
+        "D7",
+        "2"
+      ],
+      [
+        "D8",
+        "2"
+      ],
+      [
+        "D9",
+        "2"
+      ],
+      [
+        "J1",
+        "A1"
+      ],
+      [
+        "J1",
+        "B12"
+      ],
+      [
+        "J2",
+        "1"
+      ],
+      [
+        "J2",
+        "11"
+      ],
+      [
+        "J2",
+        "13"
+      ],
+      [
+        "J2",
+        "3"
+      ],
+      [
+        "J2",
+        "5"
+      ],
+      [
+        "J2",
+        "7"
+      ],
+      [
+        "J2",
+        "9"
+      ],
+      [
+        "J3",
+        "4"
+      ],
+      [
+        "Q1",
+        "2"
+      ],
+      [
+        "R1",
+        "2"
+      ],
+      [
+        "R17",
+        "2"
+      ],
+      [
+        "R2",
+        "2"
+      ],
+      [
+        "R25",
+        "2"
+      ],
+      [
+        "R3",
+        "2"
+      ],
+      [
+        "R4",
+        "2"
+      ],
+      [
+        "TP5",
+        "1"
+      ],
+      [
+        "U1",
+        "1"
+      ],
+      [
+        "U1",
+        "10"
+      ],
+      [
+        "U1",
+        "11"
+      ],
+      [
+        "U1",
+        "13"
+      ],
+      [
+        "U1",
+        "15"
+      ],
+      [
+        "U1",
+        "25"
+      ],
+      [
+        "U1",
+        "35"
+      ],
+      [
+        "U1",
+        "47"
+      ],
+      [
+        "U1",
+        "5"
+      ],
+      [
+        "U1",
+        "51"
+      ],
+      [
+        "U2",
+        "2"
+      ],
+      [
+        "U3",
+        "2"
+      ],
+      [
+        "U4",
+        "7"
+      ],
+      [
+        "U5",
+        "3"
+      ],
+      [
+        "U5",
+        "4"
+      ],
+      [
+        "U5",
+        "7"
+      ],
+      [
+        "U6",
+        "3"
+      ],
+      [
+        "U7",
+        "3"
+      ],
+      [
+        "Y1",
+        "2"
+      ],
+      [
+        "Y1",
+        "4"
+      ]
+    ],
+    "JTAG_OE": [
+      [
+        "R17",
+        "1"
+      ],
+      [
+        "U4",
+        "8"
+      ],
+      [
+        "U7",
+        "4"
+      ]
+    ],
+    "JTAG_OE_B": [
+      [
+        "R7",
+        "2"
+      ],
+      [
+        "U1",
+        "22"
+      ],
+      [
+        "U7",
+        "2"
+      ]
+    ],
+    "JTAG_POR_B": [
+      [
+        "TP1",
+        "1"
+      ],
+      [
+        "U1",
+        "23"
+      ]
+    ],
+    "JTAG_SRST_B": [
+      [
+        "R8",
+        "2"
+      ],
+      [
+        "U1",
+        "24"
+      ],
+      [
+        "U6",
+        "2"
+      ]
+    ],
+    "JTAG_TCK": [
+      [
+        "D7",
+        "3"
+      ],
+      [
+        "J2",
+        "6"
+      ],
+      [
+        "R13",
+        "2"
+      ]
+    ],
+    "JTAG_TDI": [
+      [
+        "D7",
+        "6"
+      ],
+      [
+        "J2",
+        "10"
+      ],
+      [
+        "R14",
+        "2"
+      ]
+    ],
+    "JTAG_TDO": [
+      [
+        "D7",
+        "4"
+      ],
+      [
+        "J2",
+        "8"
+      ],
+      [
+        "R18",
+        "2"
+      ]
+    ],
+    "JTAG_TMS": [
+      [
+        "D7",
+        "1"
+      ],
+      [
+        "J2",
+        "4"
+      ],
+      [
+        "R15",
+        "2"
+      ]
+    ],
+    "Net-(Q1-Pad3)": [
+      [
+        "D3",
+        "1"
+      ],
+      [
+        "Q1",
+        "3"
+      ]
+    ],
+    "Net-(R22-Pad2)": [
+      [
+        "D1",
+        "2"
+      ],
+      [
+        "R22",
+        "2"
+      ]
+    ],
+    "Net-(R23-Pad2)": [
+      [
+        "D2",
+        "2"
+      ],
+      [
+        "R23",
+        "2"
+      ]
+    ],
+    "Net-(R24-Pad2)": [
+      [
+        "Q1",
+        "1"
+      ],
+      [
+        "R24",
+        "2"
+      ],
+      [
+        "R25",
+        "1"
+      ]
+    ],
+    "Net-(R26-Pad2)": [
+      [
+        "D3",
+        "2"
+      ],
+      [
+        "R26",
+        "2"
+      ]
+    ],
+    "Net-(R27-Pad2)": [
+      [
+        "D4",
+        "2"
+      ],
+      [
+        "R27",
+        "2"
+      ]
+    ],
+    "Net-(R28-Pad2)": [
+      [
+        "D5",
+        "2"
+      ],
+      [
+        "R28",
+        "2"
+      ]
+    ],
+    "Net-(U3-Pad1)": [
+      [
+        "R9",
+        "2"
+      ],
+      [
+        "U3",
+        "1"
+      ]
+    ],
+    "Net-(U4-Pad10)": [
+      [
+        "R18",
+        "1"
+      ],
+      [
+        "U4",
+        "10"
+      ]
+    ],
+    "Net-(U4-Pad11)": [
+      [
+        "R15",
+        "1"
+      ],
+      [
+        "U4",
+        "11"
+      ]
+    ],
+    "Net-(U4-Pad12)": [
+      [
+        "R14",
+        "1"
+      ],
+      [
+        "U4",
+        "12"
+      ]
+    ],
+    "Net-(U4-Pad13)": [
+      [
+        "R13",
+        "1"
+      ],
+      [
+        "U4",
+        "13"
+      ]
+    ],
+    "Net-(U5-Pad10)": [
+      [
+        "R21",
+        "1"
+      ],
+      [
+        "U5",
+        "10"
+      ]
+    ],
+    "Net-(U5-Pad13)": [
+      [
+        "R20",
+        "1"
+      ],
+      [
+        "U5",
+        "13"
+      ]
+    ],
+    "Net-(U6-Pad4)": [
+      [
+        "R16",
+        "1"
+      ],
+      [
+        "U6",
+        "4"
+      ]
+    ],
+    "PS_SRST_B": [
+      [
+        "D9",
+        "1"
+      ],
+      [
+        "J2",
+        "14"
+      ],
+      [
+        "R16",
+        "2"
+      ]
+    ],
+    "UART_OE": [
+      [
+        "R19",
+        "2"
+      ],
+      [
+        "U5",
+        "8"
+      ]
+    ],
+    "UART_RXD": [
+      [
+        "D8",
+        "3"
+      ],
+      [
+        "J3",
+        "3"
+      ],
+      [
+        "R21",
+        "2"
+      ]
+    ],
+    "UART_TXD": [
+      [
+        "D8",
+        "1"
+      ],
+      [
+        "J3",
+        "2"
+      ],
+      [
+        "R20",
+        "2"
+      ]
+    ],
+    "USB_CC1": [
+      [
+        "J1",
+        "A5"
+      ],
+      [
+        "R1",
+        "1"
+      ]
+    ],
+    "USB_CC2": [
+      [
+        "J1",
+        "B5"
+      ],
+      [
+        "R2",
+        "1"
+      ]
+    ],
+    "USB_DN": [
+      [
+        "D6",
+        "6"
+      ],
+      [
+        "U1",
+        "7"
+      ]
+    ],
+    "USB_DN_CON": [
+      [
+        "D6",
+        "1"
+      ],
+      [
+        "J1",
+        "A7"
+      ],
+      [
+        "J1",
+        "B7"
+      ]
+    ],
+    "USB_DP": [
+      [
+        "D6",
+        "4"
+      ],
+      [
+        "U1",
+        "8"
+      ]
+    ],
+    "USB_DP_CON": [
+      [
+        "D6",
+        "3"
+      ],
+      [
+        "J1",
+        "A6"
+      ],
+      [
+        "J1",
+        "B6"
+      ]
+    ],
+    "USB_SHIELD": [
+      [
+        "C1",
+        "1"
+      ],
+      [
+        "J1",
+        "S1"
+      ],
+      [
+        "R3",
+        "1"
+      ]
+    ],
+    "VCCO_JTAG_ON": [
+      [
+        "R6",
+        "2"
+      ],
+      [
+        "U1",
+        "21"
+      ]
+    ],
+    "VREF": [
+      [
+        "C25",
+        "1"
+      ],
+      [
+        "C26",
+        "1"
+      ],
+      [
+        "D7",
+        "5"
+      ],
+      [
+        "J2",
+        "2"
+      ],
+      [
+        "J4",
+        "1"
+      ],
+      [
+        "R24",
+        "1"
+      ],
+      [
+        "TP4",
+        "1"
+      ],
+      [
+        "U4",
+        "14"
+      ]
+    ],
+    "VREF_U": [
+      [
+        "C29",
+        "1"
+      ],
+      [
+        "C30",
+        "1"
+      ],
+      [
+        "D8",
+        "5"
+      ],
+      [
+        "J3",
+        "1"
+      ],
+      [
+        "J4",
+        "2"
+      ],
+      [
+        "U5",
+        "14"
+      ]
+    ],
+    "XTAL_IN": [
+      [
+        "C19",
+        "1"
+      ],
+      [
+        "U1",
+        "2"
+      ],
+      [
+        "Y1",
+        "1"
+      ]
+    ],
+    "XTAL_OUT": [
+      [
+        "C20",
+        "1"
+      ],
+      [
+        "U1",
+        "3"
+      ],
+      [
+        "Y1",
+        "3"
+      ]
+    ]
+  }
+}

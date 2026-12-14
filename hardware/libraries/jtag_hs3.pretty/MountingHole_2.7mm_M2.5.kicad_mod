@@ -1,0 +1,13 @@
+(footprint "MountingHole_2.7mm_M2.5"
+  (version 20240108)
+  (generator "jtag_hs3_gen")
+  (generator_version "1.0")
+  (layer "F.Cu")
+  (descr "M2.5 Non-Plated Mounting Hole 2.7mm")
+  (attr exclude_from_pos_files exclude_from_bom)
+  (fp_text reference "REF**" (at 0 -3.000) (layer "F.SilkS") (uuid "ffcab4d6-2c4a-5609-a07e-4484caac0ca5") (effects (font (size 0.8 0.8) (thickness 0.15))))
+  (fp_text value "MountingHole_2.7mm_M2.5" (at 0 3.000) (layer "F.Fab") (uuid "3b7d052d-7a59-513e-86a3-085ba9f24580") (effects (font (size 0.8 0.8) (thickness 0.15))))
+  (fp_circle (center 0.000 0.000) (end 2.500 0.000) (stroke (width 0.05) (type solid)) (fill solid) (layer "F.CrtYd") (uuid "d73fcb2f-8d91-571e-a6b6-9efba0b9bcea"))
+  (fp_circle (center 0.000 0.000) (end 2.300 0.000) (stroke (width 0.12) (type solid)) (fill solid) (layer "F.SilkS") (uuid "d9bca00e-c605-5e3e-8e00-6bc1f9487819"))
+  (pad "" np_thru_hole circle (at 0.000 0.000) (size 2.700 2.700) (drill 2.700) (layers "*.Cu" "*.Mask") (uuid "78d9543a-594c-5a69-a5e1-9323ba382734"))
+)
