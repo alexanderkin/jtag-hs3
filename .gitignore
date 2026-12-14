@@ -10,6 +10,7 @@ desktop.ini
 
 # KiCad temporary & backup files
 *-backups/
+.history/
 *.bak
 *.kicad_pcb-bak
 *.kicad_sch-bak

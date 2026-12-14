@@ -622,34 +622,6 @@
       "footprint": "TestPoint_1.2mm",
       "on_board": true,
       "in_bom": false
-    },
-    {
-      "ref": "H1",
-      "value": "M2.5_NPTH",
-      "footprint": "MountingHole_2.7mm_M2.5",
-      "on_board": true,
-      "in_bom": false
-    },
-    {
-      "ref": "H2",
-      "value": "M2.5_NPTH",
-      "footprint": "MountingHole_2.7mm_M2.5",
-      "on_board": true,
-      "in_bom": false
-    },
-    {
-      "ref": "H3",
-      "value": "M2.5_NPTH",
-      "footprint": "MountingHole_2.7mm_M2.5",
-      "on_board": true,
-      "in_bom": false
-    },
-    {
-      "ref": "H4",
-      "value": "M2.5_NPTH",
-      "footprint": "MountingHole_2.7mm_M2.5",
-      "on_board": true,
-      "in_bom": false
     }
   ],
   "nets": {

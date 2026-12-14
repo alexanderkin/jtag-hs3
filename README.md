@@ -25,7 +25,7 @@ jtag-hs3/
 ├── hardware/
 │   ├── jtag_hs3.kicad_pro          # KiCad 10 工程文件
 │   ├── jtag_hs3.kicad_sch          # 完整原理图 (含自包含符号定义)
-│   ├── jtag_hs3.kicad_pcb          # 4 层 PCB 版图文件
+│   ├── jtag_hs3.kicad_pcb          # 2 层紧凑型 PCB 版图 (60mm × 30mm，全 45° 走线)
 │   ├── sym-lib-table               # 本地符号库映射表
 │   ├── fp-lib-table                # 本地封装库映射表
 │   └── libraries/                  # 自包含 KiCad 符号库与封装库
@@ -48,6 +48,6 @@ jtag-hs3/
 - [x] Phase 0：Git 项目初始化与架构方案论证
 - [x] Phase 1：需求冻结（`FT2232HL` JTAG+UART 双通道、KiCad 10、全手焊 0603 封装、2×7 2.0mm 牛角座、AMD UG908 模式）
 - [x] Phase 2：KiCad 10 完整原理图、自包含器件库与自动化电气/引脚核验
-- [x] Phase 3：4 层 PCB 布局、90Ω 差分与 JTAG/UART 布线、铺铜与几何 DRC 核验
-- [ ] Phase 4：在 KiCad 10 中最终复检 ERC/DRC、导出 Gerber 制板与手焊贴片
+- [x] Phase 3：2 层紧凑型 PCB (`60 mm × 30 mm`) 双面布局、全 45° 八方向布线、零飞线连通性及视觉复核
+- [ ] Phase 4：在 KiCad 10 中按 `B` 填充正反 GND 铜皮、复检 ERC/DRC、导出 Gerber 2 层制板与手焊贴片
 - [ ] Phase 5：上电冒烟测试、`program_ftdi` 烧录与 Vivado / Zynq 实机验证

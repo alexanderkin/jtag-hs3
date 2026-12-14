@@ -754,11 +754,6 @@ class SchematicBuilder:
             else:
                 self.stub_label(tp, "1", tnet, "down", 2.54)
 
-        # Mounting Holes H1..H4 (placed neatly in bottom-left area below Zone 3)
-        self.zone_box("7. Mechanical Mounting Holes (4x M2.5 NPTH)", 15.24, 218.44, 152.40, 269.24)
-        for i in range(4):
-            self.place(f"H{i+1}", "MountingHole", "M2.5_NPTH", 35.56 + i * 25.40, 243.84, "jtag_hs3:MountingHole_2.7mm_M2.5", in_bom=False, on_board=True)
-
         self.compute_junctions()
 
     # -----------------------------------------------------------------------
