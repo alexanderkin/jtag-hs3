@@ -87,6 +87,116 @@ def main() -> None:
     assert min_via_clr >= 0.12, f"Via-to-via clearance violation: {min_via_clr:.3f}mm"
     print(f"OK: All {len(nl['components'])} components synced Sch<->PCB, {len(vias)} vias checked (min via-to-via clearance = {min_via_clr:.3f} mm).")
 
+    # 5. STRICT KiCad-exact connectivity check directly parsed from .kicad_pcb (NO loose circular tolerance!)
+    #    - Segment connects to pad ONLY if an endpoint (or segment) intersects the EXACT pad rectangle on the same layer
+    #    - Segment connects to segment ONLY if they share an endpoint within 0.01mm on the same layer (or intersect)
+    #    - Via connects to segment ONLY if via center is within 0.02mm of segment
+    segs_by_net: dict[int, list[tuple[float, float, float, float, str]]] = {}
+    for m in re.finditer(
+        r'\(segment\s+\(start\s+([-\d.]+)\s+([-\d.]+)\)\s+\(end\s+([-\d.]+)\s+([-\d.]+)\)\s+\(width\s+[-\d.]+\)\s+\(layer\s+"([^"]+)"\)\s+\(net\s+(\d+)\)',
+        pcb_text,
+    ):
+        nid = int(m.group(6))
+        segs_by_net.setdefault(nid, []).append((float(m.group(1)), float(m.group(2)), float(m.group(3)), float(m.group(4)), m.group(5)))
+
+    vias_by_net: dict[int, list[tuple[float, float]]] = {}
+    for vx, vy, sz, nid in vias:
+        vias_by_net.setdefault(nid, []).append((vx, vy))
+
+    pads_by_net: dict[int, list[tuple[str, str, float, float, float, float, str, bool]]] = {}
+    for blk in pcb_text.split('\n  (footprint "')[1:]:
+        fl = re.search(r'\(layer\s+"([^"]+)"\)', blk).group(1)
+        at_m = re.search(r'\(at\s+([-\d.]+)\s+([-\d.]+)(?:\s+([-\d.]+))?\)', blk)
+        ref = re.search(r'\(fp_text\s+reference\s+"([^"]+)"', blk).group(1)
+        fx, fy = float(at_m.group(1)), float(at_m.group(2))
+        frot = float(at_m.group(3)) if at_m.group(3) else 0.0
+        rad = math.radians(frot)
+        c, s_ang = math.cos(rad), math.sin(rad)
+        for pm in re.finditer(
+            r'\(pad\s+"([^"]*)"\s+(smd|thru_hole)\s+\w+\s+\(at\s+([-\d.]+)\s+([-\d.]+)(?:\s+[-\d.]+)?\)\s+\(size\s+([-\d.]+)\s+([-\d.]+)\).*?\(net\s+(\d+)\s+"([^"]*)"\)',
+            blk,
+        ):
+            lx, ly = float(pm.group(3)), float(pm.group(4))
+            rx, ry = lx * c + ly * s_ang, -lx * s_ang + ly * c
+            pw, ph = float(pm.group(5)), float(pm.group(6))
+            if abs(frot % 180) == 90:
+                pw, ph = ph, pw
+            nid = int(pm.group(7))
+            pads_by_net.setdefault(nid, []).append((ref, pm.group(1), fx + rx, fy + ry, pw, ph, fl, pm.group(2) == "thru_hole"))
+
+    def pt_in_rect(px, py, cx, cy, rw, rh) -> bool:
+        return abs(px - cx) <= rw / 2.0 + 0.01 and abs(py - cy) <= rh / 2.0 + 0.01
+
+    def seg_hits_rect(x1, y1, x2, y2, cx, cy, rw, rh) -> bool:
+        # Sample segment tightly
+        steps = max(2, int(math.ceil(math.hypot(x2 - x1, y2 - y1) / 0.05)))
+        for k in range(steps + 1):
+            t = k / steps
+            if pt_in_rect(x1 + t * (x2 - x1), y1 + t * (y2 - y1), cx, cy, rw, rh):
+                return True
+        return False
+
+    def pt_seg_d(px, py, x1, y1, x2, y2) -> float:
+        dx, dy = x2 - x1, y2 - y1
+        l2 = dx * dx + dy * dy
+        if l2 < 1e-9:
+            return math.hypot(px - x1, py - y1)
+        t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / l2))
+        return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
+
+    unrouted_nets = 0
+    for nid, plist in sorted(pads_by_net.items()):
+        if len(plist) < 2:
+            continue
+        slist = segs_by_net.get(nid, [])
+        vlist = vias_by_net.get(nid, [])
+        par: dict[int, int] = {}
+
+        def find(a: int) -> int:
+            while par.get(a, a) != a:
+                par[a] = par.get(par[a], par[a])
+                a = par[a]
+            return a
+
+        def union(a: int, b: int) -> None:
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                par[ra] = rb
+
+        so = len(plist)
+        vo = so + len(slist)
+        for i, (ref, pnum, px, py, pw, ph, pl, is_tht) in enumerate(plist):
+            for j, (x1, y1, x2, y2, sl) in enumerate(slist):
+                if (is_tht or pl == sl) and seg_hits_rect(x1, y1, x2, y2, px, py, pw, ph):
+                    union(i, so + j)
+            for k, (vx, vy) in enumerate(vlist):
+                if pt_in_rect(vx, vy, px, py, pw, ph):
+                    union(i, vo + k)
+        for j1 in range(len(slist)):
+            x1, y1, x2, y2, l1 = slist[j1]
+            for j2 in range(j1 + 1, len(slist)):
+                a1, b1, a2, b2, l2 = slist[j2]
+                if l1 != l2:
+                    continue
+                if min(pt_seg_d(x1, y1, a1, b1, a2, b2), pt_seg_d(x2, y2, a1, b1, a2, b2), pt_seg_d(a1, b1, x1, y1, x2, y2), pt_seg_d(a2, b2, x1, y1, x2, y2)) <= 0.002:
+                    union(so + j1, so + j2)
+        for k, (vx, vy) in enumerate(vlist):
+            for j, (x1, y1, x2, y2, sl) in enumerate(slist):
+                if pt_seg_d(vx, vy, x1, y1, x2, y2) <= 0.005:
+                    union(vo + k, so + j)
+
+        clusters: dict[int, list[str]] = {}
+        for i, (ref, pnum, *_rest) in enumerate(plist):
+            clusters.setdefault(find(i), []).append(f"{ref}.{pnum}")
+        # ALSO check that EVERY via of this net is connected to the SAME single copper cluster (no floating stitch vias!)
+        for k, (vx, vy) in enumerate(vlist):
+            clusters.setdefault(find(vo + k), []).append(f"VIA({vx},{vy})")
+        if len(clusters) > 1:
+            unrouted_nets += 1
+            print(f"STRICT UNROUTED NET {net_names[nid]}: {len(clusters)} clusters -> {list(clusters.values())[:6]}")
+    assert unrouted_nets == 0, f"STRICT KiCad connectivity FAILED on {unrouted_nets} nets!"
+    print(f"OK: STRICT KiCad-exact copper connectivity PASSED (0 ratlines across all {len(pads_by_net)} nets, incl. all vias)!")
+
 
 if __name__ == "__main__":
     main()

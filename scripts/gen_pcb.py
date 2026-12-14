@@ -43,7 +43,11 @@ DIRS: list[tuple[int, int]] = [
     (0, 1),
     (1, 1),
 ]
-DIR_STEP_COST = [1.0, 1.41421356, 1.0, 1.41421356, 1.0, 1.41421356, 1.0, 1.41421356]
+# Key to TRUE "横平竖直 + 45°倒角 + 最短路径":
+# Cardinal (H/V) = 1.0, Diagonal (45°) = 2.25 (> 2.0), while 90° turns are forbidden!
+# Result: traces run 100% razor-straight H/V along the shortest Manhattan path and insert
+# ONLY crisp single-step 45° corner chamfers when turning — ZERO long slanting diagonals!
+DIR_STEP_COST = [1.0, 2.25, 1.0, 2.25, 1.0, 2.25, 1.0, 2.25]
 
 
 @dataclass
@@ -161,9 +165,9 @@ PLACEMENT: dict[str, tuple[float, float, float, str]] = {
     "U7": (20.5, 24.5, 0, "F"),        # SN74LVC1G04 OE Inverter below U1.22
     "U6": (26.5, 24.5, 0, "F"),        # SN74LVC1G07 SRST Open-Drain below U1.24
 
-    # Upper-Right: UART Header J3 (1x4 horiz), VREF/3V3 Jumper J4 (1x3 horiz), U5 (UART TXU0304), R20/R21, D8
-    "J3": (35.5, 2.5, 90, "F"),        # 1x4 horizontal along top edge
-    "J4": (45.8, 2.5, 90, "F"),        # 1x3 horizontal along top edge
+    # Upper-Right: UART Header J3 (1x4 native horiz rot=0), VREF/3V3 Jumper J4 (1x3 native horiz rot=0), U5, R20/R21, D8
+    "J3": (35.5, 2.5, 0, "F"),         # 1x4 native horizontal rot=0 (zero rotation ambiguity!)
+    "J4": (45.8, 2.5, 0, "F"),         # 1x3 native horizontal rot=0 (zero rotation ambiguity!)
     "U5": (35.5, 9.5, 0, "F"),         # UART TXU0304PWR crtyd X[31.65..39.35], Y[6.65..12.35]
     "R20": (41.8, 8.2, 0, "F"),
     "R21": (41.8, 10.8, 0, "F"),
@@ -195,7 +199,7 @@ PLACEMENT: dict[str, tuple[float, float, float, str]] = {
     "C2": (9.5, 25.5, 0, "B"),
     "C3": (13.2, 25.5, 0, "B"),
     "C4": (16.9, 25.5, 0, "B"),
-    "C5": (16.9, 22.8, 0, "B"),
+    "C5": (13.2, 22.3, 0, "B"),
 
     # VPHY / VPLL Ferrite Bead Filters & Caps (X[18..29], Y[2..9], clear of Y1 at X[11.8..15.8])
     "FB2": (18.5, 9.2, 0, "B"),
@@ -226,8 +230,8 @@ PLACEMENT: dict[str, tuple[float, float, float, str]] = {
     "R23": (29.8, 2.2, 0, "B"),       # D2 LED resistor
 
     # RESET RC & ADBUS4/5/7 Pull-ups & Logic Decaps under U1 bottom / U7 / U6 (X[20.5..33], Y[21.5..26.0])
-    "R5": (20.8, 21.8, 0, "B"),
-    "C21": (20.8, 24.4, 0, "B"),
+    "R5": (20.8, 24.4, 0, "B"),
+    "C21": (16.9, 21.8, 0, "B"),
     "R6": (24.6, 21.8, 0, "B"),
     "R7": (24.6, 24.4, 0, "B"),
     "R8": (28.4, 24.4, 0, "B"),
@@ -417,8 +421,150 @@ class OctagonalRouter:
         return True
 
     def octile_h(self, x1: int, y1: int, x2: int, y2: int) -> float:
-        dx, dy = abs(x2 - x1), abs(y2 - y1)
-        return max(dx, dy) + 0.41421356 * min(dx, dy)
+        # Pure Manhattan heuristic matches H/V=1.0, diag=2.25 (>2.0) -> exact admissible shortest-path H/V!
+        return float(abs(x2 - x1) + abs(y2 - y1))
+
+    def route_to_targets(
+        self,
+        net: str,
+        start_xy: tuple[float, float],
+        start_layers: list[int],
+        start_dir: int | None,
+        goal_cells: set[tuple[int, int, int]],
+        goal_exact_map: dict[tuple[int, int, int], tuple[float, float]],
+        width: float,
+    ) -> tuple[list[Seg], list[Via], list[tuple[int, int, int]]] | None:
+        """8-directional A* enforcing TRUE 横平竖直 (H/V=1.0, diag=2.25) + 45° chamfers,
+        routing from start pad to the SHORTEST point on ANY already-routed copper of `net` (T-branching!)."""
+        sx, sy = self.to_gx(start_xy[0]), self.to_gy(start_xy[1])
+        # Pick up to 12 closest goal cells for fast admissible Manhattan heuristic anchor
+        sample_goals = sorted(goal_cells, key=lambda c: abs(c[1] - sx) + abs(c[2] - sy))[:12]
+
+        def h_fn(x: int, y: int) -> float:
+            return float(min(abs(gx - x) + abs(gy - y) for _, gx, gy in sample_goals))
+
+        pq: list[tuple[float, float, int, int, int, int]] = []
+        best: dict[tuple[int, int, int, int], float] = {}
+        came: dict[tuple[int, int, int, int], tuple[int, int, int, int]] = {}
+
+        init_dirs = [start_dir] if start_dir is not None else [-1]
+        for sl in start_layers:
+            for sd in init_dirs:
+                st = (sl, sx, sy, sd)
+                best[st] = 0.0
+                heapq.heappush(pq, (h_fn(sx, sy), 0.0, sl, sx, sy, sd))
+
+        found: tuple[int, int, int, int] | None = None
+        expansions = 0
+
+        while pq:
+            _, cost, l, x, y, d = heapq.heappop(pq)
+            if cost > best.get((l, x, y, d), 1e18):
+                continue
+            if (l, x, y) in goal_cells and (x != sx or y != sy or l not in start_layers):
+                found = (l, x, y, d)
+                break
+            expansions += 1
+            if expansions > 160000:
+                break
+
+            next_dirs = range(8) if d == -1 else (d, (d + 1) % 8, (d - 1) % 8)
+            for nd in next_dirs:
+                dx, dy = DIRS[nd]
+                nx, ny = x + dx, y + dy
+                if not (0 <= nx < self.nx and 0 <= ny < self.ny):
+                    continue
+                is_goal = (l, nx, ny) in goal_cells
+                if not is_goal:
+                    if not self.is_free(l, nx, ny, net):
+                        continue
+                    if not self.diag_step_free(l, x, y, dx, dy, net):
+                        continue
+                bend_pen = 0.0 if (d == -1 or nd == d) else 1.25
+                is_vert = (nd in (2, 6))
+                is_horiz = (nd in (0, 4))
+                layer_bias = (0.12 if (l == 0 and is_vert) else 0.0) + (0.12 if (l == 1 and is_horiz) else 0.0) + (0.05 if l == 1 else 0.0)
+                nc = cost + DIR_STEP_COST[nd] + bend_pen + layer_bias
+                nxt = (l, nx, ny, nd)
+                if nc < best.get(nxt, 1e18):
+                    best[nxt] = nc
+                    came[nxt] = (l, x, y, d)
+                    heapq.heappush(pq, (nc + h_fn(nx, ny) * 1.05, nc, l, nx, ny, nd))
+
+            ol = 1 - l
+            if (x != sx or y != sy) and self.via_free(x, y, net):
+                nc = cost + 14.0
+                nxt = (ol, x, y, -1)
+                if nc < best.get(nxt, 1e18):
+                    best[nxt] = nc
+                    came[nxt] = (l, x, y, d)
+                    heapq.heappush(pq, (nc + h_fn(x, y) * 1.05, nc, ol, x, y, -1))
+
+        if found is None:
+            return None
+
+        path: list[tuple[int, int, int]] = []
+        cur = found
+        while cur in came:
+            path.append((cur[0], cur[1], cur[2]))
+            cur = came[cur]
+        path.append((cur[0], cur[1], cur[2]))
+        path.reverse()
+
+        segs: list[Seg] = []
+        vias: list[Via] = []
+        pts_by_run: list[tuple[int, list[tuple[float, float]]]] = []
+        cur_l = path[0][0]
+        cur_pts: list[tuple[float, float]] = [(round(path[0][1] * self.g, 3), round(path[0][2] * self.g, 3))]
+
+        for idx in range(1, len(path)):
+            l2, x2, y2 = path[idx]
+            p2 = (round(x2 * self.g, 3), round(y2 * self.g, 3))
+            if l2 != cur_l:
+                pts_by_run.append((cur_l, cur_pts))
+                vias.append(Via(net, p2[0], p2[1]))
+                cur_l = l2
+                cur_pts = [p2]
+            else:
+                if len(cur_pts) >= 2:
+                    ax, ay = cur_pts[-2]
+                    bx, by = cur_pts[-1]
+                    cx, cy = p2
+                    if abs((bx - ax) * (cy - by) - (by - ay) * (cx - bx)) < 1e-6:
+                        cur_pts[-1] = p2
+                    else:
+                        cur_pts.append(p2)
+                elif p2 != cur_pts[-1]:
+                    cur_pts.append(p2)
+        pts_by_run.append((cur_l, cur_pts))
+
+        if pts_by_run:
+            def append_snapped(layer_name: str, p_off: tuple[float, float], p_grid: tuple[float, float]) -> None:
+                dx, dy = p_grid[0] - p_off[0], p_grid[1] - p_off[1]
+                if math.hypot(dx, dy) <= 0.002:
+                    return
+                adx, ady = abs(dx), abs(dy)
+                if adx > 0.005 and ady > 0.005 and abs(adx - ady) > 0.005:
+                    m = min(adx, ady)
+                    mx = round(p_grid[0] - math.copysign(m, dx), 3)
+                    my = round(p_grid[1] - math.copysign(m, dy), 3)
+                    segs.append(Seg(net, layer_name, p_off[0], p_off[1], mx, my, width))
+                    segs.append(Seg(net, layer_name, mx, my, p_grid[0], p_grid[1], width))
+                else:
+                    segs.append(Seg(net, layer_name, p_off[0], p_off[1], p_grid[0], p_grid[1], width))
+
+            first_l, fpts = pts_by_run[0]
+            append_snapped("F.Cu" if first_l == 0 else "B.Cu", start_xy, fpts[0])
+            for rl, rpts in pts_by_run:
+                lname = "F.Cu" if rl == 0 else "B.Cu"
+                for k in range(len(rpts) - 1):
+                    segs.append(Seg(net, lname, rpts[k][0], rpts[k][1], rpts[k + 1][0], rpts[k + 1][1], width))
+            last_l, lpts = pts_by_run[-1]
+            g_key = path[-1]
+            if g_key in goal_exact_map:
+                append_snapped("F.Cu" if last_l == 0 else "B.Cu", goal_exact_map[g_key], lpts[-1])
+
+        return segs, vias, path
 
     def route_pair(
         self,
@@ -483,8 +629,11 @@ class OctagonalRouter:
                         continue
                     if not self.diag_step_free(l, x, y, dx, dy, net):
                         continue
-                bend_pen = 0.0 if (d == -1 or nd == d) else 0.90
-                layer_bias = 0.08 if l == 1 else 0.0  # slight preference to keep B.Cu GND clean
+                bend_pen = 0.0 if (d == -1 or nd == d) else 1.25
+                # Textbook 2-layer direction discipline: prefer H on F.Cu, V on B.Cu to prevent congestion & minimize vias!
+                is_vert = (nd in (2, 6))
+                is_horiz = (nd in (0, 4))
+                layer_bias = (0.12 if (l == 0 and is_vert) else 0.0) + (0.12 if (l == 1 and is_horiz) else 0.0) + (0.05 if l == 1 else 0.0)
                 nc = cost + DIR_STEP_COST[nd] + bend_pen + layer_bias
                 nxt = (l, nx, ny, nd)
                 if nc < best.get(nxt, 1e18):
@@ -672,6 +821,10 @@ def build_pcb() -> None:
         router.mark_seg(s, clear=clr)
 
     def add_via(v: Via) -> None:
+        # Deduplicate exact same-net via coordinates
+        for ev in all_vias:
+            if ev.net == v.net and math.hypot(ev.x - v.x, ev.y - v.y) < 0.05:
+                return
         all_vias.append(v)
         router.mark_via(v, clear=0.18)
 
@@ -729,6 +882,8 @@ def build_pcb() -> None:
                 escape_xy[(pad.ref, pad.num)] = (ex, ey)
                 escape_dir[(pad.ref, pad.num)] = ed
                 escape_layer[(pad.ref, pad.num)] = 0
+                dx, dy = DIRS[ed]
+                router.reserve_ray(pad.net, 0, ex, ey, ex + dx * 0.75, ey + dy * 0.75)
                 continue
             if 1 <= pnum <= 16:      # Left -> escape WEST (dir=4)
                 ex, ey, ed = round(u1_cx - 6.75, 3), pad.y, 4
@@ -770,11 +925,29 @@ def build_pcb() -> None:
                 escape_dir[(pad.ref, pad.num)] = ed
                 escape_layer[(pad.ref, pad.num)] = 0
 
-    # Tie all 7 odd GND pins of J2 (2x7 2.0mm Box Header) with a clean straight vertical GND busbar on F.Cu
-    # (leaving B.Cu wide open for even-pin JTAG signals to escape underneath J2!)
-    j2_odd_top = pad_lookup[("J2", "1")]
-    j2_odd_bot = pad_lookup[("J2", "13")]
-    add_seg(Seg("GND", "F.Cu", j2_odd_top.x, j2_odd_top.y, j2_odd_bot.x, j2_odd_bot.y, 0.35), clr=0.18)
+    # Textbook clean B.Cu vertical decoupling busbars under U1 (C6..C14):
+    # Ties aligned capacitor columns with razor-straight vertical buses BEFORE signal routing!
+    buss_cols = [
+        ("+3V3", [("C6", "1"), ("C11", "1"), ("C12", "1"), ("C13", "1"), ("C14", "1")]),
+        ("GND",  [("C6", "2"), ("C11", "2"), ("C12", "2"), ("C13", "2"), ("C14", "2")]),
+        ("+1V8", [("C7", "1"), ("C8", "1"), ("C9", "1"), ("C10", "1")]),
+        ("GND",  [("C7", "2"), ("C8", "2"), ("C9", "2"), ("C10", "2")]),
+        ("+3V3", [("R6", "1"), ("R7", "1")]),
+    ]
+    pre_bussed_skip: set[tuple[str, str]] = set()
+    for bnet, bpins in buss_cols:
+        for k in range(len(bpins) - 1):
+            pa = pad_lookup[bpins[k]]
+            pb = pad_lookup[bpins[k + 1]]
+            add_seg(Seg(bnet, "B.Cu", pa.x, pa.y, pb.x, pb.y, 0.30), clr=0.20)
+            pre_bussed_skip.add(bpins[k + 1])
+
+    # Tie all 7 odd GND pins of J2 (2x7 2.0mm Box Header) with explicit pad-to-pad vertical GND segments on F.Cu
+    j2_odd_nums = ["1", "3", "5", "7", "9", "11", "13"]
+    for k in range(len(j2_odd_nums) - 1):
+        pa = pad_lookup[("J2", j2_odd_nums[k])]
+        pb = pad_lookup[("J2", j2_odd_nums[k + 1])]
+        add_seg(Seg("GND", "F.Cu", pa.x, pa.y, pb.x, pb.y, 0.35), clr=0.18)
 
     # Textbook ESD layout: route SOT-23-6 ESD arrays (D6, D7, D8) Pin 2 (GND) straight INWARD
     # to the open SOT-23-6 center (0.425mm clearance from all pads!) and drop a low-inductance GND via to B.Cu!
@@ -802,57 +975,78 @@ def build_pcb() -> None:
     # 3. Route ALL Remaining 55 Nets (Signals + Local Power + +3V3 + GND) with Octagonal 45° A*!
     # -----------------------------------------------------------------------
     def route_net_mst(net: str, width: float, clr: float = 0.21) -> None:
-        npads = [p for p in all_pads if p.net == net]
+        npads = [p for p in all_pads if p.net == net and (p.ref, p.num) not in pre_bussed_skip]
         if net == "GND":
-            # J2.3..13 are already tied directly to J2.1 by our vertical GND busbar!
+            # J2.3..13 are already tied directly to J2.1 by our explicit pad-to-pad vertical GND segments!
             npads = [p for p in npads if not (p.ref == "J2" and p.num in ("3", "5", "7", "9", "11", "13"))]
         if len(npads) < 2:
             router.release_ray(net)
             return
-        # Incremental MST routing: if the single closest pad in `in_tree` is blocked, try up to 5 next-closest pads in `in_tree`!
-        in_tree = {0}
-        remaining = set(range(1, len(npads)))
+
+        # Steiner / T-branch incremental routing:
+        # Maintain ALL already-routed copper grid nodes of `net` so each new pad taps into the SHORTEST
+        # nearby copper trunk instead of dragging redundant long parallel wires!
+        tree_cells: set[tuple[int, int, int]] = set()
+        tree_exact: dict[tuple[int, int, int], tuple[float, float]] = {}
+
+        def add_pad_to_tree(p: PadInfo) -> None:
+            ax, ay = pad_anchor(p)
+            gx, gy = router.to_gx(ax), router.to_gy(ay)
+            for l in pad_layers(p):
+                tree_cells.add((l, gx, gy))
+                tree_exact[(l, gx, gy)] = (ax, ay)
+
+        # Seed tree with pad 0 (for GND, start at J2.1 or U1 belly; for +3V3, start at U2.5 LDO OUT)
+        seed_idx = 0
+        if net == "+3V3":
+            for idx, p in enumerate(npads):
+                if p.ref == "U2" and p.num == "5":
+                    seed_idx = idx
+                    break
+        elif net == "GND":
+            for idx, p in enumerate(npads):
+                if p.ref == "J2" and p.num == "1":
+                    seed_idx = idx
+                    break
+        add_pad_to_tree(npads[seed_idx])
+        remaining = [i for i in range(len(npads)) if i != seed_idx]
+
         while remaining:
-            # Find the remaining pad closest to the current tree
-            best_j = min(
-                remaining,
-                key=lambda j: min(
-                    math.hypot(pad_anchor(npads[i])[0] - pad_anchor(npads[j])[0], pad_anchor(npads[i])[1] - pad_anchor(npads[j])[1])
-                    for i in in_tree
+            # Pick the unrouted pad closest to ANY existing copper of this net!
+            best_pos = min(
+                range(len(remaining)),
+                key=lambda k: min(
+                    abs(router.to_gx(pad_anchor(npads[remaining[k]])[0]) - cx)
+                    + abs(router.to_gy(pad_anchor(npads[remaining[k]])[1]) - cy)
+                    for _, cx, cy in tree_cells
                 ),
             )
-            bx, by = pad_anchor(npads[best_j])
-            cand_is = sorted(
-                in_tree,
-                key=lambda i: math.hypot(pad_anchor(npads[i])[0] - bx, pad_anchor(npads[i])[1] - by),
-            )
-            res = None
-            p2 = npads[best_j]
-            for i in cand_is[:5]:
-                p1 = npads[i]
-                res = router.route_pair(
-                    net,
-                    pad_anchor(p1), pad_layers(p1), pad_dir(p1),
-                    pad_anchor(p2), pad_layers(p2), pad_dir(p2),
-                    width,
-                )
-                if res is None:
-                    res = router.route_pair(
-                        net,
-                        pad_anchor(p1), pad_layers(p1), None,
-                        pad_anchor(p2), pad_layers(p2), None,
-                        width,
-                    )
-                if res is not None:
-                    break
-            assert res is not None, f"Routing failed for net {net}: {npads[cand_is[0]].ref}.{npads[cand_is[0]].num} -> {p2.ref}.{p2.num}"
-            segs, vias = res
+            p2 = npads[remaining.pop(best_pos)]
+            ax, ay = pad_anchor(p2)
+            # If this pad already lands on an existing tree cell (e.g. same grid cell), route directly
+            res = router.route_to_targets(net, (ax, ay), pad_layers(p2), pad_dir(p2), tree_cells, tree_exact, width)
+            if res is None:
+                res = router.route_to_targets(net, (ax, ay), pad_layers(p2), None, tree_cells, tree_exact, width)
+            if res is None:
+                gx, gy = router.to_gx(ax), router.to_gy(ay)
+                print(f"DEBUG FAIL {net}: {p2.ref}.{p2.num} anchor=({ax},{ay}) grid=({gx},{gy}) layers={pad_layers(p2)} tree_size={len(tree_cells)}")
+                for l in pad_layers(p2):
+                    for dy in range(-2, 3):
+                        print(f"  L{l} dy={dy:+d}: " + "".join("." if router.is_free(l, gx+dx, gy+dy, net) else "#" for dx in range(-2, 3)))
+                sg = next(iter(tree_cells))
+                print(f"  TREE SAMPLE: {sg}")
+                for dy in range(-2, 3):
+                    print(f"  TL{sg[0]} dy={dy:+d}: " + "".join("." if router.is_free(sg[0], sg[1]+dx, sg[2]+dy, net) else "#" for dx in range(-2, 3)))
+                raise AssertionError(f"Routing failed for net {net}: {p2.ref}.{p2.num}")
+            segs, vias, path = res
             for s in segs:
                 add_seg(s, clr=clr)
             for v in vias:
                 add_via(v)
-            in_tree.add(best_j)
-            remaining.remove(best_j)
+            add_pad_to_tree(p2)
+            # Add all routed grid cells along the new path into tree_cells so future pads can T-branch cleanly!
+            for cell in path:
+                tree_cells.add(cell)
         router.release_ray(net)
 
     routed_nets = {"USB_DP", "USB_DN", "USB_DP_CON", "USB_DN_CON"}
@@ -864,9 +1058,9 @@ def build_pcb() -> None:
         ("FT_REF", 0.20),
         ("+3V3_PHY", 0.25),
         ("+3V3_PLL", 0.25),
-        ("EE_CS", 0.20),
-        ("EE_CLK", 0.20),
         ("EE_DATA", 0.20),
+        ("EE_CLK", 0.20),
+        ("EE_CS", 0.20),
         ("FT_UART_TXD", 0.20),
         ("FT_UART_RXD", 0.20),
         ("VREF_U", 0.25),
@@ -886,8 +1080,6 @@ def build_pcb() -> None:
         ("JTAG_TMS", 0.20),
         ("JTAG_TDO", 0.20),
         ("PS_SRST_B", 0.20),
-        ("FT_RESET_N", 0.20),
-        ("FT_PWREN_N", 0.20),
         ("+1V8", 0.25),
         ("+5V_USB", 0.30),
         ("+5V_PROT", 0.30),
@@ -898,7 +1090,11 @@ def build_pcb() -> None:
             route_net_mst(net, w)
             routed_nets.add(net)
 
-    # Route remaining small signal nets shortest-span first (BEFORE +3V3 and GND)
+    # Route main +3V3 power backbone BEFORE low-speed DC/LED nets so +3V3 gets a clean, shortest H/V trunk!
+    route_net_mst("+3V3", 0.25, clr=0.22)
+    routed_nets.add("+3V3")
+
+    # Route remaining low-speed DC/LED signal nets shortest-span first
     rem = [n for n in sorted(nets_map.keys()) if n not in routed_nets and n not in ("+3V3", "GND")]
     rem.sort(
         key=lambda n: max(
@@ -910,27 +1106,14 @@ def build_pcb() -> None:
         route_net_mst(net, 0.20)
         routed_nets.add(net)
 
-    # Route +3V3 and GND 100% with real physical copper tracks (0 ratlines even before pressing 'B'!)
-    route_net_mst("+3V3", 0.25, clr=0.22)
-    routed_nets.add("+3V3")
+    # Route GND 100% with real physical copper tracks (0 ratlines even before pressing 'B'!)
     route_net_mst("GND", 0.25, clr=0.22)
     routed_nets.add("GND")
 
-    # Add GND Stitching Vias around board perimeter & crystal/USB ground area
-    stitch_pts = [
-        (x, 1.2) for x in range(10, 52, 7)
-    ] + [
-        (x, BOARD_H - 1.2) for x in range(10, 52, 7)
-    ] + [
-        (8.5, 11.5), (12.5, 11.5), (8.5, 16.5), (12.5, 16.5),
-        (11.8, 7.5), (15.8, 7.5),
-    ]
+    # Note: Do NOT add floating unconnected perimeter GND stitch vias (they appear as unconnected GND ratlines
+    # in KiCad before pressing 'B'!). Instead, all GND vias sit directly on routed GND copper tracks, and
+    # pressing 'B' fills the full F.Cu & B.Cu GND copper zones cleanly across all connected GND vias!
     stitch_cnt = 0
-    for sx, sy in stitch_pts:
-        gx, gy = router.to_gx(sx), router.to_gy(sy)
-        if router.via_free(gx, gy, "GND"):
-            add_via(Via("GND", round(gx * GRID, 3), round(gy * GRID, 3)))
-            stitch_cnt += 1
 
     # Post-Route 45° Corner Chamferer & Hairpin Cleaner:
     # Eliminates any remaining 90°/acute corners at degree-2 vertices by inserting clean 45° bevels!

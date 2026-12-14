@@ -1336,19 +1336,19 @@ def write_all_footprints() -> None:
         lines.append(_tht_pad(str(even), 1.0, y, 1.35, 1.35, 0.80, "circle"))
     write_fp("PinHeader_2x07_P2.00mm_Box", lines)
 
-    # 12. 1x4 & 1x3 2.54mm Pin Headers (vertical columns)
+    # 12. 1x4 & 1x3 2.54mm Pin Headers (native horizontal rot=0 so zero rotation ambiguity in KiCad!)
     for n, name, descr in [
-        (4, "PinHeader_1x04_P2.54mm", "1x4 2.54mm Pin Header (UART)"),
-        (3, "PinHeader_1x03_P2.54mm", "1x3 2.54mm Pin Header (VREF/3V3 Jumper)"),
+        (4, "PinHeader_1x04_P2.54mm", "1x4 2.54mm Horizontal Pin Header (UART)"),
+        (3, "PinHeader_1x03_P2.54mm", "1x3 2.54mm Horizontal Pin Header (VREF/3V3 Jumper)"),
     ]:
-        half_h = (n - 1) * 1.27 + 1.27
-        lines = _fp_header(name, descr, "through_hole", -(half_h + 1.0), half_h + 1.0)
-        lines.append(_fp_rect(-1.27, -half_h, 1.27, half_h, "F.Fab", 0.12))
-        lines.append(_fp_rect(-1.6, -(half_h + 0.3), 1.6, half_h + 0.3, "F.CrtYd", 0.05))
-        lines.append(_fp_rect(-1.35, -(half_h + 0.08), 1.35, half_h + 0.08, "F.SilkS", 0.15))
+        half_w = (n - 1) * 1.27 + 1.27
+        lines = _fp_header(name, descr, "through_hole", -2.2, 2.2)
+        lines.append(_fp_rect(-half_w, -1.27, half_w, 1.27, "F.Fab", 0.12))
+        lines.append(_fp_rect(-(half_w + 0.3), -1.6, half_w + 0.3, 1.6, "F.CrtYd", 0.05))
+        lines.append(_fp_rect(-(half_w + 0.08), -1.35, half_w + 0.08, 1.35, "F.SilkS", 0.15))
         for i in range(n):
-            y = -((n - 1) / 2.0) * 2.54 + i * 2.54
-            lines.append(_tht_pad(str(i + 1), 0.0, y, 1.70, 1.70, 1.00, "rect" if i == 0 else "circle"))
+            x = -((n - 1) / 2.0) * 2.54 + i * 2.54
+            lines.append(_tht_pad(str(i + 1), x, 0.0, 1.70, 1.70, 1.00, "rect" if i == 0 else "circle"))
         write_fp(name, lines)
 
     # 13. TestPoint 1.2mm & MountingHole M2.5 (NPTH 2.7mm)
