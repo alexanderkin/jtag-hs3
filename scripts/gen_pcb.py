@@ -1174,7 +1174,7 @@ def build_pcb() -> None:
         '    (title "Xilinx JTAG + UART Debugger (FT2232HL, 2-Layer Compact)")',
         '    (date "2026-12-14")',
         '    (rev "2.0")',
-        '    (comment 1 "Compact 58x28mm 2-Layer FR4 (1.0mm/1.6mm) | 45-deg Octagonal Routing")',
+        '    (comment 1 "Compact 60x30mm 2-Layer FR4 (1.0mm/1.6mm) | 45-deg Octagonal Routing")',
         "  )",
         "  (layers",
         '    (0 "F.Cu" signal)',
@@ -1228,7 +1228,12 @@ def build_pcb() -> None:
         ln = ln.replace('"F.Cu"', '"B.Cu"').replace('"F.Paste"', '"B.Paste"').replace('"F.Mask"', '"B.Mask"')
         ln = ln.replace('"F.SilkS"', '"B.SilkS"').replace('"F.Fab"', '"B.Fab"').replace('"F.CrtYd"', '"B.CrtYd"')
         if "(fp_text " in ln and "(justify mirror)" not in ln:
-            ln = ln.replace("))))", ") (justify mirror))))")
+            # Place (justify mirror) inside (effects ...), OUTSIDE (font ...)!
+            ln = re.sub(
+                r'\(effects\s+\(font\s+\(size\s+[^)]+\)\s+\(thickness\s+[^)]+\)\)\)',
+                lambda m: m.group(0)[:-1] + " (justify mirror))",
+                ln,
+            )
         return ln
 
     for c in comps:
@@ -1249,8 +1254,10 @@ def build_pcb() -> None:
                 continue
             if st.startswith('(fp_text reference'):
                 ln = ln.replace('"REF**"', f'"{ref}"')
+                ln = re.sub(r'\(uuid "[^"]*"\)', f'(uuid "{det_uuid(f"fpref_{ref}")}")', ln)
             elif st.startswith('(fp_text value'):
                 ln = re.sub(r'\(fp_text value "[^"]*"', f'(fp_text value "{val}"', ln)
+                ln = re.sub(r'\(uuid "[^"]*"\)', f'(uuid "{det_uuid(f"fpval_{ref}")}")', ln)
             elif st.startswith("(pad "):
                 m = re.match(r'\(pad\s+"([^"]*)"', st)
                 if m and m.group(1):

@@ -58,6 +58,10 @@ def main() -> None:
     # 3. Verify every footprint referenced in schematic exists in local .pretty AND appears on PCB
     nl = json.loads((ROOT / "scripts" / "netlist.json").read_text(encoding="utf-8"))
     pcb_text = (HW / "jtag_hs3.kicad_pcb").read_text(encoding="utf-8")
+    # Guard against (justify ...) accidentally placed inside (font ...) & duplicate UUIDs!
+    assert not re.search(r'\(font\s+[^)]*\(thickness\s+[^)]+\)\s+\(justify', pcb_text), "Invalid (justify) inside (font)!"
+    all_uuids = re.findall(r'\(uuid\s+"([^"]+)"\)', pcb_text)
+    assert len(all_uuids) == len(set(all_uuids)), f"Duplicate UUIDs found in PCB ({len(all_uuids) - len(set(all_uuids))})!"
     for c in nl["components"]:
         fp_file = HW / "libraries" / "jtag_hs3.pretty" / f"{c['footprint']}.kicad_mod"
         assert fp_file.exists(), f"Missing footprint file: {fp_file}"
