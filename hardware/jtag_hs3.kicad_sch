@@ -7867,7 +7867,7 @@
 	)
 	(wire
 		(pts
-			(xy 68.58 170.18) (xy 76.2 167.64)
+			(xy 68.58 167.64) (xy 76.2 167.64)
 		)
 		(stroke
 			(width 0)
@@ -8617,7 +8617,7 @@
 	)
 	(wire
 		(pts
-			(xy 58.42 170.18) (xy 53.34 170.18)
+			(xy 58.42 167.64) (xy 53.34 167.64)
 		)
 		(stroke
 			(width 0)
@@ -9756,7 +9756,7 @@
 		(uuid "6d22032a-edfb-5a64-8a2c-a162bf2b2a72")
 	)
 	(label "EE_DATA"
-		(at 53.34 170.18 180)
+		(at 53.34 167.64 180)
 		(effects
 			(font
 				(size 1.15 1.15)
@@ -11811,7 +11811,7 @@
 				)
 			)
 		)
-		(property "MPN" "PH254-1x4"
+		(property "MPN" "2.54-1*4"
 			(at 386.08 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -11822,7 +11822,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C124377"
+		(property "LCSC" "C5116483"
 			(at 386.08 170.18 0)
 			(hide yes)
 			(show_name no)
@@ -15095,7 +15095,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C429950"
+		(property "LCSC" "C404027"
 			(at 119.38 45.72 0)
 			(hide yes)
 			(show_name no)
@@ -15194,7 +15194,7 @@
 				)
 			)
 		)
-		(property "MPN" "SMD0805P050TF"
+		(property "MPN" "0805L050WR"
 			(at 68.58 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -15205,7 +15205,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C70068"
+		(property "LCSC" "C207022"
 			(at 68.58 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -16816,7 +16816,7 @@
 	)
 	(symbol
 		(lib_id "jtag_hs3:R_H")
-		(at 63.5 170.18 0)
+		(at 63.5 167.64 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -16827,7 +16827,7 @@
 		(fields_autoplaced yes)
 		(uuid "4addceec-4802-5f1c-a6ad-5d5ac6c3d7e1")
 		(property "Reference" "R9"
-			(at 65.5 168.68 0)
+			(at 65.5 166.14 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16837,7 +16837,7 @@
 			)
 		)
 		(property "Value" "2.2k"
-			(at 65.5 171.68 0)
+			(at 65.5 169.14 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16847,7 +16847,7 @@
 			)
 		)
 		(property "Footprint" "jtag_hs3:R_0603"
-			(at 63.5 170.18 0)
+			(at 63.5 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16858,7 +16858,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 63.5 170.18 0)
+			(at 63.5 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16869,7 +16869,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 63.5 170.18 0)
+			(at 63.5 167.64 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -16879,7 +16879,7 @@
 			)
 		)
 		(property "MPN" "RC0603JR-072K2L"
-			(at 63.5 170.18 0)
+			(at 63.5 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16890,7 +16890,7 @@
 			)
 		)
 		(property "LCSC" "C4190"
-			(at 63.5 170.18 0)
+			(at 63.5 167.64 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17399,7 +17399,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C11702"
+		(property "LCSC" "C27882"
 			(at 213.36 114.3 0)
 			(hide yes)
 			(show_name no)
@@ -18403,7 +18403,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C27319"
+		(property "LCSC" "C190271"
 			(at 86.36 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -18747,7 +18747,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1624"
+		(property "LCSC" "C106218"
 			(at 88.9 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -19815,7 +19815,7 @@
 				)
 			)
 		)
-		(property "MPN" "PH254-1x3"
+		(property "MPN" "B-2100S03P-A110"
 			(at 289.56 195.58 0)
 			(hide yes)
 			(show_name no)
@@ -21383,7 +21383,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7847"
+		(property "LCSC" "C7829"
 			(at 330.2 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -23562,7 +23562,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C154909"
+		(property "LCSC" "C75291"
 			(at 327.66 251.46 0)
 			(hide yes)
 			(show_name no)
@@ -24010,7 +24010,7 @@
 				)
 			)
 		)
-		(property "MPN" "BLM18AG601SN1D"
+		(property "MPN" "BLM18KG601SN1D"
 			(at 88.9 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -24021,7 +24021,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1002"
+		(property "LCSC" "C85833"
 			(at 88.9 43.18 0)
 			(hide yes)
 			(show_name no)
@@ -24111,7 +24111,7 @@
 				)
 			)
 		)
-		(property "MPN" "ESD5Z5.0T1G"
+		(property "MPN" "PESD5V0L1BA"
 			(at 368.3 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -24122,7 +24122,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C78382"
+		(property "LCSC" "C2827691"
 			(at 368.3 121.92 0)
 			(hide yes)
 			(show_name no)
@@ -24745,7 +24745,7 @@
 				)
 			)
 		)
-		(property "MPN" "BLM18AG601SN1D"
+		(property "MPN" "BLM18KG601SN1D"
 			(at 218.44 226.06 0)
 			(hide yes)
 			(show_name no)
@@ -24756,7 +24756,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1002"
+		(property "LCSC" "C85833"
 			(at 218.44 226.06 0)
 			(hide yes)
 			(show_name no)
@@ -25000,7 +25000,7 @@
 				)
 			)
 		)
-		(property "MPN" "BH20-2x7P"
+		(property "MPN" "B-3002S14P-0110"
 			(at 381 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -25011,7 +25011,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2685094"
+		(property "LCSC" "C146614"
 			(at 381 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -25480,7 +25480,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2918207"
+		(property "LCSC" "C4364118"
 			(at 304.8 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -26204,7 +26204,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2918207"
+		(property "LCSC" "C4364118"
 			(at 317.5 172.72 0)
 			(hide yes)
 			(show_name no)
@@ -30222,7 +30222,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C7842"
+		(property "LCSC" "C7827"
 			(at 287.02 106.68 0)
 			(hide yes)
 			(show_name no)
@@ -30321,7 +30321,7 @@
 				)
 			)
 		)
-		(property "MPN" "BLM18AG601SN1D"
+		(property "MPN" "BLM18KG601SN1D"
 			(at 177.8 226.06 0)
 			(hide yes)
 			(show_name no)
@@ -30332,7 +30332,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C1002"
+		(property "LCSC" "C85833"
 			(at 177.8 226.06 0)
 			(hide yes)
 			(show_name no)

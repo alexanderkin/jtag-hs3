@@ -255,7 +255,7 @@ class SchematicBuilder:
         # SHIELD -> R3 (1M) // C1 (4.7nF) -> GND
         self.stub_label(j1, "S1", "USB_SHIELD", "right", 5.08)
         r3 = self.place("R3", "R_V", "1M", 78.74, 106.68, "jtag_hs3:R_0603", mpn="RC0603JR-071ML", lcsc="C22935", descr="Resistor 1M 0603")
-        c1 = self.place("C1", "C_V", "4.7nF", 88.90, 106.68, "jtag_hs3:C_0603", mpn="CL10B472KB8NNNC", lcsc="C1624", descr="Capacitor 4.7nF 50V 0603")
+        c1 = self.place("C1", "C_V", "4.7nF", 88.90, 106.68, "jtag_hs3:C_0603", mpn="CL10B472KB8NNNC", lcsc="C106218", descr="Capacitor 4.7nF 50V 0603")
         self.stub_label(r3, "1", "USB_SHIELD", "up", 2.54)
         self.stub_label(c1, "1", "USB_SHIELD", "up", 2.54)
         self.stub_pwr(r3, "2", "GND", "down", 2.54)
@@ -274,15 +274,15 @@ class SchematicBuilder:
         self.stub_label(d6, "4", "USB_DP", "right", 5.08)
 
         # Power chain: +5V_USB -> F1 (500mA) -> +5V_PROT -> FB1 (600R) -> +5V_F -> U2 (TLV75533) -> +3V3
-        f1 = self.place("F1", "FUSE_H", "500mA", 68.58, 43.18, "jtag_hs3:F_0805", mpn="SMD0805P050TF", lcsc="C70068", descr="PPTC Resettable Fuse 500mA 0805")
-        fb1 = self.place("FB1", "FB_H", "600R@100MHz", 88.90, 43.18, "jtag_hs3:FB_0603", mpn="BLM18AG601SN1D", lcsc="C1002", descr="Ferrite Bead 600R@100MHz 0603")
+        f1 = self.place("F1", "FUSE_H", "500mA", 68.58, 43.18, "jtag_hs3:F_0805", mpn="0805L050WR", lcsc="C207022", descr="PPTC Resettable Fuse 500mA 0805")
+        fb1 = self.place("FB1", "FB_H", "600R@100MHz", 88.90, 43.18, "jtag_hs3:FB_0603", mpn="BLM18KG601SN1D", lcsc="C85833", descr="Ferrite Bead 600R@100MHz 0603")
         self.stub_pwr(f1, "1", "+5V_USB", "left", 2.54)
         self.wire(f1.pin_world["2"], fb1.pin_world["1"])
         self.label("+5V_PROT", round((f1.pin_world["2"][0] + fb1.pin_world["1"][0]) / 2, 2), 43.18, 0)
 
         u2 = self.place(
             "U2", "TLV75533PDBVR", "TLV75533PDBVR", 119.38, 45.72,
-            footprint="jtag_hs3:SOT-23-5", mpn="TLV75533PDBVR", lcsc="C429950", descr="3.3V 500mA Low-Noise LDO SOT-23-5"
+            footprint="jtag_hs3:SOT-23-5", mpn="TLV75533PDBVR", lcsc="C404027", descr="3.3V 500mA Low-Noise LDO SOT-23-5"
         )
         # Connect FB1.2 -> U2.IN & U2.EN + C2(10uF) + C3(100nF)
         self.wire(fb1.pin_world["2"], u2.pin_world["1"])
@@ -328,7 +328,7 @@ class SchematicBuilder:
         u1 = self.place(
             "U1", "FT2232HL", "FT2232HL", 213.36, 114.30,
             footprint="jtag_hs3:LQFP-64_10x10mm_P0.5mm",
-            mpn="FT2232HL", lcsc="C11702", descr="FTDI Dual HS USB-to-MPSSE/UART LQFP-64"
+            mpn="FT2232HL", lcsc="C27882", descr="FTDI Dual HS USB-to-MPSSE/UART LQFP-64"
         )
         # Power pins on U1
         self.stub_pwr(u1, "50", "+3V3", "left", 5.08)
@@ -417,11 +417,11 @@ class SchematicBuilder:
             self.stub_label(rp, "2", net, "down", 2.54)
 
         # VPHY & VPLL Ferrite Bead Pi Filters + Decoupling caps (C6..C18)
-        fb2 = self.place("FB2", "FB_H", "600R@100MHz", 177.80, 226.06, "jtag_hs3:FB_0603", mpn="BLM18AG601SN1D", lcsc="C1002", descr="VPHY Ferrite Bead 600R 0603")
+        fb2 = self.place("FB2", "FB_H", "600R@100MHz", 177.80, 226.06, "jtag_hs3:FB_0603", mpn="BLM18KG601SN1D", lcsc="C85833", descr="VPHY Ferrite Bead 600R 0603")
         self.stub_pwr(fb2, "1", "+3V3", "left", 2.54)
         self.stub_pwr(fb2, "2", "+3V3_PHY", "right", 2.54)
 
-        fb3 = self.place("FB3", "FB_H", "600R@100MHz", 218.44, 226.06, "jtag_hs3:FB_0603", mpn="BLM18AG601SN1D", lcsc="C1002", descr="VPLL Ferrite Bead 600R 0603")
+        fb3 = self.place("FB3", "FB_H", "600R@100MHz", 218.44, 226.06, "jtag_hs3:FB_0603", mpn="BLM18KG601SN1D", lcsc="C85833", descr="VPLL Ferrite Bead 600R 0603")
         self.stub_pwr(fb3, "1", "+3V3", "left", 2.54)
         self.stub_pwr(fb3, "2", "+3V3_PLL", "right", 2.54)
 
@@ -462,7 +462,7 @@ class SchematicBuilder:
 
         u3 = self.place(
             "U3", "93LC56BT_IOT", "93LC56BT-I/OT", 86.36, 165.10,
-            footprint="jtag_hs3:SOT-23-6", mpn="93LC56BT-I/OT", lcsc="C27319", descr="2Kbit 128x16 Microwire EEPROM SOT-23-6"
+            footprint="jtag_hs3:SOT-23-6", mpn="93LC56BT-I/OT", lcsc="C190271", descr="2Kbit 128x16 Microwire EEPROM SOT-23-6"
         )
         # Anti-contention network: EE_DATA -> DI directly, and via R9 (2.2k) -> DO
         r9 = self.place("R9", "R_H", "2.2k", 63.50, 170.18, "jtag_hs3:R_0603", mpn="RC0603JR-072K2L", lcsc="C4190", descr="EEPROM DO isolation 2.2k 0603")
@@ -492,7 +492,7 @@ class SchematicBuilder:
         # OE Inverter U7 (SN74LVC1G04DBVR)
         u7 = self.place(
             "U7", "SN74LVC1G04DBVR", "SN74LVC1G04DBVR", 287.02, 106.68,
-            footprint="jtag_hs3:SOT-23-5", mpn="SN74LVC1G04DBVR", lcsc="C7842", descr="Single Inverter for OE_B SOT-23-5"
+            footprint="jtag_hs3:SOT-23-5", mpn="SN74LVC1G04DBVR", lcsc="C7827", descr="Single Inverter for OE_B SOT-23-5"
         )
         self.stub_label(u7, "2", "JTAG_OE_B", "left", 5.08)
         self.nc(u7.pin_world["1"])
@@ -507,7 +507,7 @@ class SchematicBuilder:
         # JTAG Level Shifter U4 (TXU0304PWR)
         u4 = self.place(
             "U4", "TXU0304PWR", "TXU0304PWR", 304.80, 60.96,
-            footprint="jtag_hs3:TSSOP-14_4.4x5mm_P0.65mm", mpn="TXU0304PWR", lcsc="C2918207", descr="4-Bit 1.1V-5.5V JTAG Level Shifter TSSOP-14"
+            footprint="jtag_hs3:TSSOP-14_4.4x5mm_P0.65mm", mpn="TXU0304PWR", lcsc="C4364118", descr="4-Bit 1.1V-5.5V JTAG Level Shifter TSSOP-14"
         )
         self.stub_pwr(u4, "1", "+3V3", "left", 5.08)
         self.stub_label(u4, "2", "FT_TCK", "left", 7.62)
@@ -564,7 +564,7 @@ class SchematicBuilder:
         # Zynq PS_SRST_B Open-Drain Buffer U6 (SN74LVC1G07DBVR) + R16 (100R) + D9 (ESD5Z5.0T1G)
         u6 = self.place(
             "U6", "SN74LVC1G07DBVR", "SN74LVC1G07DBVR", 330.20, 106.68,
-            footprint="jtag_hs3:SOT-23-5", mpn="SN74LVC1G07DBVR", lcsc="C7847", descr="Open-Drain Buffer for PS_SRST_B SOT-23-5"
+            footprint="jtag_hs3:SOT-23-5", mpn="SN74LVC1G07DBVR", lcsc="C7829", descr="Open-Drain Buffer for PS_SRST_B SOT-23-5"
         )
         self.stub_label(u6, "2", "JTAG_SRST_B", "left", 5.08)
         self.nc(u6.pin_world["1"])
@@ -579,7 +579,7 @@ class SchematicBuilder:
         self.stub_pwr(c27, "1", "+3V3", "up", 2.54)
         self.stub_pwr(c27, "2", "GND", "down", 2.54)
 
-        d9 = self.place("D9", "TVS_V", "ESD5Z5.0T1G", 368.30, 121.92, "jtag_hs3:SOD-323", mpn="ESD5Z5.0T1G", lcsc="C78382", descr="PS_SRST_B 5V ESD Diode SOD-323")
+        d9 = self.place("D9", "TVS_V", "ESD5Z5.0T1G", 368.30, 121.92, "jtag_hs3:SOD-323", mpn="ESD5Z5.0T1G", lcsc="C2827691", descr="PS_SRST_B 5V ESD Diode SOD-323")
         self.stub_label(d9, "1", "PS_SRST_B", "up", 2.54)
         self.stub_pwr(d9, "2", "GND", "down", 2.54)
 
@@ -598,7 +598,7 @@ class SchematicBuilder:
         # Xilinx 14-Pin 2.0mm Box Header J2
         j2 = self.place(
             "J2", "Conn_JTAG_2x7", "Xilinx_JTAG_14P_2mm", 381.00, 58.42,
-            footprint="jtag_hs3:PinHeader_2x07_P2.00mm_Box", mpn="BH20-2x7P", lcsc="C2685094", descr="2x7 2.0mm Keyed Box Header (Xilinx JTAG)"
+            footprint="jtag_hs3:PinHeader_2x07_P2.00mm_Box", mpn="B-3002S14P-0110", lcsc="C146614", descr="2x7 2.0mm Keyed Box Header (Xilinx JTAG)"
         )
         # Odd pins 1,3,5,7,9,11,13 -> GND bus
         jg_x = j2.pin_world["1"][0] - 5.08
@@ -623,7 +623,7 @@ class SchematicBuilder:
         # 3-Pin VREF / +3V3 Jumper J4
         j4 = self.place(
             "J4", "Conn_1x3", "VREF_SEL_3P", 289.56, 195.58,
-            footprint="jtag_hs3:PinHeader_1x03_P2.54mm", mpn="PH254-1x3", lcsc="C124376", descr="1x3 2.54mm UART Voltage Select Jumper"
+            footprint="jtag_hs3:PinHeader_1x03_P2.54mm", mpn="B-2100S03P-A110", lcsc="C124376", descr="1x3 2.54mm UART Voltage Select Jumper"
         )
         self.stub_pwr(j4, "1", "VREF", "left", 5.08)
         self.stub_pwr(j4, "2", "VREF_U", "left", 5.08)
@@ -632,7 +632,7 @@ class SchematicBuilder:
         # UART Level Shifter U5 (TXU0304PWR)
         u5 = self.place(
             "U5", "TXU0304PWR", "TXU0304PWR", 317.50, 172.72,
-            footprint="jtag_hs3:TSSOP-14_4.4x5mm_P0.65mm", mpn="TXU0304PWR", lcsc="C2918207", descr="4-Bit 1.1V-5.5V UART Level Shifter TSSOP-14"
+            footprint="jtag_hs3:TSSOP-14_4.4x5mm_P0.65mm", mpn="TXU0304PWR", lcsc="C4364118", descr="4-Bit 1.1V-5.5V UART Level Shifter TSSOP-14"
         )
         self.stub_pwr(u5, "1", "+3V3", "left", 5.08)
         self.stub_label(u5, "2", "FT_UART_TXD", "left", 7.62)
@@ -684,7 +684,7 @@ class SchematicBuilder:
         # UART 4-Pin 2.54mm Header J3
         j3 = self.place(
             "J3", "Conn_1x4", "UART_4P_2.54mm", 386.08, 170.18,
-            footprint="jtag_hs3:PinHeader_1x04_P2.54mm", mpn="PH254-1x4", lcsc="C124377", descr="1x4 2.54mm UART Header"
+            footprint="jtag_hs3:PinHeader_1x04_P2.54mm", mpn="2.54-1*4", lcsc="C5116483", descr="1x4 2.54mm UART Header"
         )
         self.stub_pwr(j3, "1", "VREF_U", "left", 5.08)
         self.stub_label(j3, "2", "UART_TXD", "left", 5.08)
@@ -713,7 +713,7 @@ class SchematicBuilder:
         # D3 VREF (Blue) driven by high-Z N-MOSFET Q1 (DMN2075U-7)
         r24 = self.place("R24", "R_H", "10k", 312.42, 251.46, "jtag_hs3:R_0603", mpn="RC0603JR-0710KL", lcsc="C25804", descr="VREF Gate Series 10k 0603")
         r25 = self.place("R25", "R_V", "1M", 320.04, 259.08, "jtag_hs3:R_0603", mpn="RC0603JR-071ML", lcsc="C22935", descr="VREF Gate Pull-down 1M 0603")
-        q1 = self.place("Q1", "NMOS_SOT23", "DMN2075U-7", 327.66, 251.46, "jtag_hs3:SOT-23", mpn="DMN2075U-7", lcsc="C154909", descr="Low-Vgs(th) N-MOSFET SOT-23")
+        q1 = self.place("Q1", "NMOS_SOT23", "DMN2075U-7", 327.66, 251.46, "jtag_hs3:SOT-23", mpn="DMN2075U-7", lcsc="C75291", descr="Low-Vgs(th) N-MOSFET SOT-23")
         r26 = self.place("R26", "R_V", "1k", 330.20, 231.14, "jtag_hs3:R_0603", mpn="RC0603JR-071KL", lcsc="C21190", descr="LED Current Limit 1k 0603")
         d3 = self.place("D3", "LED_V", "VREF_BLU", 330.20, 241.30, "jtag_hs3:LED_0603", mpn="19-217/BHC-ZL1M2RY/3T", lcsc="C72041", descr="Blue LED 0603 (VREF Present)")
         self.stub_pwr(r24, "1", "VREF", "left", 2.54)
