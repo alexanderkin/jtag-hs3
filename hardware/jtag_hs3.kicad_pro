@@ -261,7 +261,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": ""
+      "sch_revision": "1.0"
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -731,7 +731,7 @@
       {
         "filename": "jtag_hs3.kicad_sch",
         "name": "jtag_hs3",
-        "uuid": "00000000-0000-0000-0000-000000000000"
+        "uuid": "33f3d5b4-9bf0-5141-b533-257bacac0f2d"
       }
     ],
     "used_designators": "",
@@ -740,7 +740,7 @@
   "sheets": [
     [
       "33f3d5b4-9bf0-5141-b533-257bacac0f2d",
-      "Root"
+      "jtag_hs3"
     ]
   ],
   "text_variables": {},
